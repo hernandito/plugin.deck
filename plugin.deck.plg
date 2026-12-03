@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "plugin.deck">
 <!ENTITY author    "hernandito">
-<!ENTITY version   "2026.12.02b">
+<!ENTITY version   "2026.12.02c">
 <!ENTITY github    "hernandito/plugin.deck">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY src       "https://raw.githubusercontent.com/&github;/&version;/src/usr/local/emhttp/plugins/&name;">
@@ -25,6 +25,8 @@
         min="7.4.0">
 
 <CHANGES>
+###2026.12.02c
+- Checks every plugin for updates each time the Plugins page opens, like Unraid's own page. No need to press Check all.
 ###2026.12.02b
 - Changed the icon to a slightly happier guy (no more shocked guy).
 ###2026.12.02a
@@ -53,7 +55,7 @@
 <FILE Name="&cache;/PluginDeckClassic.page"><URL>&src;/PluginDeckClassic.page</URL><MD5>37dd591ed54a14545b164137d3ba94da</MD5></FILE>
 <FILE Name="&cache;/README.md"><URL>&src;/README.md</URL><MD5>7dcf4e4a5e3ea99c2f0f95ec66dd27b0</MD5></FILE>
 <FILE Name="&cache;/assets/deck.css"><URL>&src;/assets/deck.css</URL><MD5>0fff1567038448816585e7050cc0d600</MD5></FILE>
-<FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>29d77ec3c33ac793235ee58f84cf5cd4</MD5></FILE>
+<FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>9acd5293a18db5d0339e262bf2bb62c3</MD5></FILE>
 <FILE Name="&cache;/assets/install.js"><URL>&src;/assets/install.js</URL><MD5>33af6b1ca6378e477012319981a88823</MD5></FILE>
 <FILE Name="&cache;/images/plugin.deck.png"><URL>&src;/images/plugin.deck.png</URL><MD5>a64f9f8c6c63af3f2a8c7c27993f5e6e</MD5></FILE>
 <FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>3df636451dfaf7f40289aa5b108a64ff</MD5></FILE>

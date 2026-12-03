@@ -480,14 +480,22 @@
       });
   }
   // Check everything, six at a time, so one slow plugin never holds up the rest.
-  function checkAll() {
+  // quiet: the automatic check when the page opens (no "all up to date" message; only news is announced).
+  function checkAll(quiet) {
     if (S.checkingAll) return;
     S.checkingAll = true;
+    const before = new Set(P().filter(isUpg).map((p) => p.id));
     const queue = P().filter((p) => p.status !== 'nourl').slice();
     let active = 0;
     return new Promise((done) => {
       const pump = () => {
-        if (!queue.length && !active) { S.checkingAll = false; render(); const n = P().filter(isUpg).length; toast(n ? `${n} upgrade${n > 1 ? 's' : ''} available` : 'All plugins are up to date'); return done(); }
+        if (!queue.length && !active) {
+          S.checkingAll = false; render();
+          const n = P().filter(isUpg).length, fresh = P().filter((p) => isUpg(p) && !before.has(p.id)).length;
+          if (!quiet) toast(n ? `${n} upgrade${n > 1 ? 's' : ''} available` : 'All plugins are up to date');
+          else if (fresh) toast(`${fresh} new upgrade${fresh > 1 ? 's' : ''} available`);
+          return done();
+        }
         while (active < 6 && queue.length) { active++; checkOne(queue.shift()).finally(() => { active--; pump(); }); }
       };
       pump();
@@ -548,7 +556,7 @@
     if (d.showrm) { S.showRm[d.showrm] = !S.showRm[d.showrm]; render(); return; }
     if (d.rm) { S.confirmRm = d.rm; render(); return; }
     switch (d.act) {
-      case 'checkall': checkAll(); return;
+      case 'checkall': checkAll(false); return;
       case 'upgradeall': upgradeAll(); return;
       case 'upgrade': upgrade(sel()); return;
       case 'check': { const p = sel(); if (p) checkOne(p).then(() => { const n = P().find((x) => x.link === p.link); if (n && !S.failed.has(n.link)) toast(isUpg(n) ? `${n.title} ${n.latest} is available` : `${n.title} is up to date`); }); return; }
@@ -577,6 +585,10 @@
   /* ---------- load: plugin list + settings ---------- */
   const getJSON = (q) => fetch(`${API}?${q}`, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   Promise.all([getJSON('action=list'), getJSON('action=settings').catch(() => ({}))])
-    .then(([list, set]) => { S.data = list; S.names = set.names || []; S.newTab = !!set.newTab; S.customCss = set.customCss || ''; applyCustomCss(S.customCss); readTasks(); render(); })
+    .then(([list, set]) => {
+      S.data = list; S.names = set.names || []; S.newTab = !!set.newTab; S.customCss = set.customCss || ''; applyCustomCss(S.customCss); readTasks(); render();
+      // Like Unraid's own page: check every plugin for updates each time the page opens.
+      checkAll(true);
+    })
     .catch((err) => { app.innerHTML = `<div class="fail">Plugin Deck could not load the plugin list (${esc(err.message)}). <button class="btn sm" data-act="classic">Open Classic page</button></div>`; });
 })();
