@@ -1,0 +1,57 @@
+name: release
+
+# Releases Plugin Deck automatically on every push to main, so updating is just:
+#   edit files -> bump <!ENTITY version "..."> and add release notes in plugin.deck.plg -> push.
+#
+# What it does:
+#   1. Writes the <FILE> list into plugin.deck.plg from everything under src/ (with MD5s,
+#      which Community Applications requires). Refuses if the version has no release notes.
+#   2. Commits that .plg back to main when it changed ([skip ci], so this doesn't loop).
+#   3. Tags the version, because the .plg downloads every file from the version tag.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write        # commit the refreshed .plg and push the version tag
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Write the file list and MD5s into plugin.deck.plg
+        id: plg
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/update_plg.py | tee plg.log
+          echo "version=$(sed -n 's/^VERSION=//p' plg.log)" >> "$GITHUB_OUTPUT"
+
+      - name: Commit the .plg and tag the version
+        env:
+          VERSION: ${{ steps.plg.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- plugin.deck.plg; then
+            git add plugin.deck.plg
+            git commit -m "Release $VERSION: file list and MD5s [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "plugin.deck.plg already current."
+          fi
+          # The tag must point at the commit holding this .plg and these files.
+          git tag -f "$VERSION"
+          git push -f origin "refs/tags/$VERSION"
+          echo "### Released $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "Install / update URL: https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/plugin.deck.plg" >> "$GITHUB_STEP_SUMMARY"

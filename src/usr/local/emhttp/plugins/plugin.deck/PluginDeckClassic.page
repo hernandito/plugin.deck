@@ -1,0 +1,25 @@
+Menu="Plugins:99"
+Markdown="false"
+Cond="!empty($_GET['classic'])"
+---
+<?php
+/* Plugin Deck - only on /Plugins?classic=... (Unraid's original Plugins page, which Plugin Deck
+ * leaves completely untouched). Adds nothing but a link back to Plugin Deck in the tab bar, and
+ * opens the tab that was asked for: ?classic=install opens Install Plugin, anything else the list.
+ * This page has no Title, so Unraid runs it without giving it a tab. */
+?>
+<script>
+(function(){
+  $.cookie('one', <?= json_encode(($_GET['classic'] ?? '') === 'install' ? 'tab2' : 'tab1') ?>);
+  $(function(){
+    var bar = document.querySelector('.tabs-container');
+    if (!bar) return;
+    var a = document.createElement('a');
+    a.href = '/Plugins';
+    a.textContent = 'Plugin Deck view';
+    a.title = 'Back to Plugin Deck';
+    a.style.cssText = 'margin-left:auto;white-space:nowrap;font-size:.95em;padding:0 4px';
+    bar.appendChild(a);
+  });
+})();
+</script>

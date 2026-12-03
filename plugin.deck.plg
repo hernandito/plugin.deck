@@ -1,0 +1,113 @@
+<?xml version="1.0" standalone="yes"?>
+<!DOCTYPE PLUGIN [
+<!ENTITY name      "plugin.deck">
+<!ENTITY author    "hernandito">
+<!ENTITY version   "2026.12.02">
+<!ENTITY github    "hernandito/plugin.deck">
+<!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
+<!ENTITY src       "https://raw.githubusercontent.com/&github;/&version;/src/usr/local/emhttp/plugins/&name;">
+<!ENTITY cache     "/boot/config/plugins/&name;/&version;">
+<!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
+]>
+<!--
+  TO RELEASE AN UPDATE:
+    1. Change the version above (YYYY.MM.DD; add a letter for a second release the same day: 2026.12.02a)
+    2. Add a ###<version> entry at the top of <CHANGES> with your release notes
+    3. Commit and push. GitHub does the rest (file list, MD5s, version tag). See RELEASING.md.
+-->
+<PLUGIN name="&name;"
+        author="&author;"
+        version="&version;"
+        launch="Plugins"
+        icon="plugin.deck.png"
+        pluginURL="&pluginURL;"
+        support="https://github.com/&github;"
+        min="7.4.0">
+
+<CHANGES>
+###2026.12.02
+- First release: a compact, upgrade-first replacement for Plugins &gt; Installed Plugins.
+- Every plugin in one slim list with its real icon; upgrades on top with an Upgrade button on the row, plus Upgrade all and Check all (six checks at a time, so one slow plugin never holds up the rest).
+- Details beside the list: the full changelog with what is new in the upgrade highlighted, an About section from Community Applications or the plugin's README (downloads, Unraid version needed, requirements, license, recommendations), screenshot thumbnails that open full size, and Support / Repo / Issues buttons that only appear when the link exists.
+- Needs attention: a warning on the row, and a filter, for plugins that are deprecated, flagged by a moderator, or moved to a new source.
+- Flags plugins that are not in Community Applications. When CA lists a plugin from a new address, one click switches it to the new source.
+- Remove explains what that plugin's own uninstall step really does before you confirm.
+- Mine: mark the plugins you wrote by author or GitHub name.
+- Settings: My names, Open in new tab, and your own Custom CSS, previewed live.
+- A restyled Install Plugin tab that also lists the plugins you removed earlier, for one-click reinstall.
+- Unraid's original Plugins page is one click away under Classic page, untouched.
+- Upgrades, removals, installs and update checks all go through Unraid's own windows. No Unraid file is changed.
+</CHANGES>
+
+<!--
+  Files are downloaded once per version into the flash drive cache (&cache;), so a boot needs no
+  internet after the first install. Download URLs are pinned to the version tag.
+-->
+<!-- FILES:BEGIN - written automatically by .github/workflows/release.yml on every push; do not edit by hand -->
+<FILE Name="&cache;/PluginDeck.page"><URL>&src;/PluginDeck.page</URL><MD5>5bcb7e6c78bc7a2d01409bb110dbd013</MD5></FILE>
+<FILE Name="&cache;/PluginDeckClassic.page"><URL>&src;/PluginDeckClassic.page</URL><MD5>37dd591ed54a14545b164137d3ba94da</MD5></FILE>
+<FILE Name="&cache;/README.md"><URL>&src;/README.md</URL><MD5>98e83f57b2d72386d11bb44c4dad1699</MD5></FILE>
+<FILE Name="&cache;/assets/deck.css"><URL>&src;/assets/deck.css</URL><MD5>0fff1567038448816585e7050cc0d600</MD5></FILE>
+<FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>29d77ec3c33ac793235ee58f84cf5cd4</MD5></FILE>
+<FILE Name="&cache;/assets/install.js"><URL>&src;/assets/install.js</URL><MD5>33af6b1ca6378e477012319981a88823</MD5></FILE>
+<FILE Name="&cache;/images/plugin.deck.png"><URL>&src;/images/plugin.deck.png</URL><MD5>61efa366d5dcad494f80706a26a1fdba</MD5></FILE>
+<FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>3df636451dfaf7f40289aa5b108a64ff</MD5></FILE>
+<!-- FILES:END -->
+
+<FILE Run="/bin/bash">
+<INLINE>
+<![CDATA[
+NAME="plugin.deck"
+PLUGDIR="/usr/local/emhttp/plugins/$NAME"
+CONF="/boot/config/plugins/$NAME"
+VERSION="]]>&version;<![CDATA["
+CACHE="$CONF/$VERSION"
+
+# A clean copy of this version, from the flash drive cache.
+rm -rf "$PLUGDIR"
+mkdir -p "$PLUGDIR" "$CONF"
+cp -r "$CACHE"/. "$PLUGDIR"/
+
+# Drop the cached files of older versions (settings.json lives directly in $CONF and is kept).
+for d in "$CONF"/*/; do
+  v=$(basename "$d")
+  case "$v" in
+    20[0-9][0-9].[0-9][0-9].[0-9][0-9]*) [ "$v" != "$VERSION" ] && rm -rf "$d" ;;
+  esac
+done
+
+# Its Community Applications index is rebuilt on demand.
+rm -rf /tmp/plugin.deck
+
+chown -R root:root "$PLUGDIR"
+find "$PLUGDIR" -type d -exec chmod 755 {} +
+find "$PLUGDIR" -type f -exec chmod 644 {} +
+
+echo ""
+echo "----------------------------------------------------"
+echo " Plugin Deck $VERSION installed."
+echo " Open Plugins to use it. Unraid's original list is"
+echo " one click away under Classic page."
+echo "----------------------------------------------------"
+echo ""
+]]>
+</INLINE>
+</FILE>
+
+<FILE Run="/bin/bash" Method="remove">
+<INLINE>
+<![CDATA[
+NAME="plugin.deck"
+rm -rf "/usr/local/emhttp/plugins/$NAME" /tmp/plugin.deck
+# Remove the cached download folders, keep settings.json.
+for d in "/boot/config/plugins/$NAME"/*/; do
+  case "$(basename "$d")" in 20[0-9][0-9].[0-9][0-9].[0-9][0-9]*) rm -rf "$d" ;; esac
+done
+echo ""
+echo " Plugin Deck removed. The Plugins page is back to Unraid's own list."
+echo " Your settings were kept in /boot/config/plugins/$NAME/settings.json."
+echo ""
+]]>
+</INLINE>
+</FILE>
+</PLUGIN>

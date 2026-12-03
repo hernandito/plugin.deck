@@ -1,0 +1,82 @@
+Menu="Plugins:0"
+Title="Installed Plugins"
+Tag="puzzle-piece"
+Markdown="false"
+Cond="empty($_GET['classic'])"
+---
+<?php
+/* Plugin Deck - a compact, upgrade-first replacement for Plugins > Installed Plugins.
+ *
+ * Two separate pages:
+ *   /Plugins             Plugin Deck (this page): its own Installed Plugins and Install Plugin views.
+ *   /Plugins?classic=1   Unraid's original Plugins page, untouched: this page's Cond hides it
+ *                        completely, and PluginDeckClassic.page only adds a link back.
+ *
+ * Unraid always renders its own Installed Plugins list as the Plugins page's first tab, so
+ * here that tab is hidden and its list never loads. No Unraid file is changed.
+ * The views are drawn by assets/deck.js and assets/install.js inside Shadow DOMs, so Unraid's
+ * stylesheets and Custom CSS cannot reach them, and their own CSS cannot leak out. */
+?>
+<style>
+/* Icon fonts for the shadow DOMs must be declared on the page; Plugin Deck uses its own family
+   names over Unraid's font files, so no Unraid CSS class or rule is involved. */
+@font-face{font-family:"pdk-fa";src:url("/webGui/styles/font-awesome.woff") format("woff");font-display:block}
+@font-face{font-family:"pdk-unraid";src:url("/webGui/styles/font-unraid.woff") format("woff");font-display:block}
+#pdk-host,#pdk-install-host{display:block;margin:-1px 0 0;position:relative;z-index:1}
+/* The stock list's buttons (it adds them to the tab bar) and its hidden tab. */
+body.pdk-on #checkall,body.pdk-on #updateall,body.pdk-on #removeall,body.pdk-on #tab1{display:none!important}
+body.pdk-on #displaybox{width:100%;margin:0 auto;padding:1rem 2rem 4rem;box-sizing:border-box}
+/* Join Plugin Deck's tabs to their top bars, like real tabs: same fill, no line between them, no gap. */
+body.pdk-on .tabs,body.pdk-on .tabs-container{align-items:flex-end!important}
+body.pdk-on .tab-content.pdk-panel{padding-top:0!important;margin-top:0!important}
+body.pdk-on .tabs button.pdk-tab[aria-selected="true"]{
+  --pdk-band:#e5e5e5;--pdk-line:#b4b4b4;--pdk-ink:#1d1d1d;
+  background:var(--pdk-band)!important;border:1px solid var(--pdk-line)!important;border-bottom-color:var(--pdk-band)!important;
+  border-radius:8px 8px 0 0!important;color:var(--pdk-ink)!important;opacity:1!important;box-shadow:none!important;
+  position:relative;z-index:2;font-weight:600!important}
+body.pdk-on.pdk-dark .tabs button.pdk-tab[aria-selected="true"]{--pdk-band:#272727;--pdk-line:#4a4a4a;--pdk-ink:#ececec}
+</style>
+
+<div id="pdk-host"
+     data-api="/plugins/plugin.deck/include/api.php"
+     data-css="<?autov('/plugins/plugin.deck/assets/deck.css')?>"></div>
+
+<script>
+(function(){
+  var host = document.getElementById('pdk-host');
+  // The stock list (hidden tab 1) never loads: its "$(initlist)" runs later and looks the function up by name.
+  if (typeof window.initlist === 'function') window.initlist = function(){};
+  document.body.classList.add('pdk-on');
+
+  var panel = host.closest('[role="tabpanel"]');
+  var myTabId = panel ? panel.getAttribute('aria-labelledby') : null;
+  if (panel) panel.classList.add('pdk-panel');
+  if (myTabId) document.getElementById(myTabId).classList.add('pdk-tab');
+  // Unraid's tab script runs after every panel is in place and opens the tab named in cookie "one".
+  var cookie = $.cookie('one');
+  if (myTabId && (!cookie || cookie === 'tab1')) $.cookie('one', myTabId);
+
+  // Install Plugin tab: Plugin Deck's view replaces Unraid's form on this page
+  // (the form is kept, hidden, so its own script still finds it). Classic is /Plugins?classic=install.
+  $(function(){
+    var form = document.querySelector('form[name="plugin_install"]');
+    var ipanel = form && form.closest('[role="tabpanel"]');
+    if (!ipanel || typeof window.PluginDeckInstall !== 'function') return;
+    var itab = document.getElementById(ipanel.getAttribute('aria-labelledby'));
+    var stock = document.createElement('div');
+    stock.hidden = true;
+    while (ipanel.firstChild) stock.appendChild(ipanel.firstChild);
+    var ihost = document.createElement('div');
+    ihost.id = 'pdk-install-host';
+    ihost.dataset.api = host.dataset.api;
+    ihost.dataset.css = host.dataset.css;
+    ipanel.appendChild(ihost);
+    ipanel.appendChild(stock);
+    ipanel.classList.add('pdk-panel');
+    if (itab) itab.classList.add('pdk-tab');
+    window.PluginDeckInstall(ihost);
+  });
+})();
+</script>
+<script src="<?autov('/plugins/plugin.deck/assets/deck.js')?>"></script>
+<script src="<?autov('/plugins/plugin.deck/assets/install.js')?>"></script>

@@ -1,0 +1,7 @@
+# Unraid runs these files on Linux: keep Unix line endings even when edited on Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.psd binary
+*.woff binary
+*.woff2 binary
