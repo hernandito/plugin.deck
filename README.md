@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <b>A replacement for Unraid's Plugins page.</b><br>
-  Install it, and <i>Plugins</i> opens Plugin Deck instead of the stock <i>Installed Plugins</i> list: every plugin in one slim list, upgrades on top, and everything about the one you pick right&nbsp;beside&nbsp;it.
+  <b>An improved, compact and more informative Plugins page for Unraid.</b><br>
+  It replaces the stock <i>Installed Plugins</i> list: all plugins in one compact list, with the details of the selected plugin shown&nbsp;beside&nbsp;it.
 </p>
 
 <p align="center">
@@ -21,15 +21,18 @@
   <img src="screenshots/plugin-deck.png" alt="Plugin Deck: the plugin list with upgrades on top, and the selected plugin's details" width="900">
 </p>
 
-## The problem
+## What it is
 
-Unraid's **Installed Plugins** page shows each plugin as a tall table row: a block of description, a version, a status. With forty plugins, finding the three that need upgrading means scrolling. Reading what changed means opening a pop-up for each one. And nothing tells you that a plugin has been deprecated, that its maintainer has moved it to a new address, or what *Remove* will actually delete.
+Plugin Deck is an improved version of Unraid's **Plugins** page. Once installed, **Plugins** opens Plugin Deck in place of the stock **Installed Plugins** list, and the **Install Plugin** tab is rebuilt to match. It is:
 
-## What Plugin Deck does
+- **Compact.** One short row per plugin instead of a tall table row, so a typical server's plugins fit on one screen. Plugins with an update are listed first.
+- **More informative.** Selecting a plugin shows its full changelog, its Community Applications details, its support and source links, any warnings about it, and what removing it would delete, without opening pop-ups or other pages.
 
-**Plugin Deck replaces that page.** It isn't another menu entry or a page you have to go looking for. Once it's installed, clicking **Plugins** in the Unraid menu opens Plugin Deck in place of the stock list, and the **Install Plugin** tab beside it is rebuilt to match. Unraid's own page is still there, untouched, one click away under **Classic page**, and removing Plugin Deck brings it straight back.
+Unraid's original page is unchanged and one click away under **Classic page**. Removing Plugin Deck restores the stock page.
 
-Plugin Deck puts **every plugin in one slim list**, and **everything about the one you pick right beside it**.
+**Support:** [Unraid forum thread](https://forums.unraid.net/topic/201516-plugin-plugin-deck-a-replacement-for-the-plugins-page/) · [GitHub issues](https://github.com/hernandito/plugin.deck/issues)
+
+## Features
 
 - **Upgrades first.** Plugins with a newer version sit at the top, each with its own **Upgrade** button, plus **Upgrade all**. **Check all** runs six update checks side by side, so one slow or unreachable plugin never holds up the rest.
 - **The whole changelog**, newest first, with what's new in the upgrade highlighted and the version you have marked.
@@ -83,6 +86,8 @@ https://raw.githubusercontent.com/hernandito/plugin.deck/main/plugin.deck.plg
 That's all: there is nothing to configure. The next time you open **Plugins**, you get Plugin Deck instead of the stock list. It installs offline-safe: every file is cached on the flash drive under `/boot/config/plugins/plugin.deck/<version>/`, so a boot needs no internet after the first install. Requires Unraid **7.4+**.
 
 Your settings (*My names*, *Open in new tab*, *Custom CSS*) live in `/boot/config/plugins/plugin.deck/settings.json` and survive reboots and upgrades.
+
+Questions and bug reports: the [Plugin Deck thread on the Unraid forum](https://forums.unraid.net/topic/201516-plugin-plugin-deck-a-replacement-for-the-plugins-page/), or [GitHub issues](https://github.com/hernandito/plugin.deck/issues).
 
 ## Files
 

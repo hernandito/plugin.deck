@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "plugin.deck">
 <!ENTITY author    "hernandito">
-<!ENTITY version   "2026.12.02">
+<!ENTITY version   "2026.12.02a">
 <!ENTITY github    "hernandito/plugin.deck">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY src       "https://raw.githubusercontent.com/&github;/&version;/src/usr/local/emhttp/plugins/&name;">
@@ -21,10 +21,13 @@
         launch="Plugins"
         icon="plugin.deck.png"
         pluginURL="&pluginURL;"
-        support="https://github.com/&github;"
+        support="https://forums.unraid.net/topic/201516-plugin-plugin-deck-a-replacement-for-the-plugins-page/"
         min="7.4.0">
 
 <CHANGES>
+###2026.12.02a
+- Support now links to the Unraid forum thread for Plugin Deck.
+- Clearer description of the plugin.
 ###2026.12.02
 - First release: a compact, upgrade-first replacement for Plugins &gt; Installed Plugins.
 - Every plugin in one slim list with its real icon; upgrades on top with an Upgrade button on the row, plus Upgrade all and Check all (six checks at a time, so one slow plugin never holds up the rest).
@@ -46,7 +49,7 @@
 <!-- FILES:BEGIN - written automatically by .github/workflows/release.yml on every push; do not edit by hand -->
 <FILE Name="&cache;/PluginDeck.page"><URL>&src;/PluginDeck.page</URL><MD5>5bcb7e6c78bc7a2d01409bb110dbd013</MD5></FILE>
 <FILE Name="&cache;/PluginDeckClassic.page"><URL>&src;/PluginDeckClassic.page</URL><MD5>37dd591ed54a14545b164137d3ba94da</MD5></FILE>
-<FILE Name="&cache;/README.md"><URL>&src;/README.md</URL><MD5>98e83f57b2d72386d11bb44c4dad1699</MD5></FILE>
+<FILE Name="&cache;/README.md"><URL>&src;/README.md</URL><MD5>7dcf4e4a5e3ea99c2f0f95ec66dd27b0</MD5></FILE>
 <FILE Name="&cache;/assets/deck.css"><URL>&src;/assets/deck.css</URL><MD5>0fff1567038448816585e7050cc0d600</MD5></FILE>
 <FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>29d77ec3c33ac793235ee58f84cf5cd4</MD5></FILE>
 <FILE Name="&cache;/assets/install.js"><URL>&src;/assets/install.js</URL><MD5>33af6b1ca6378e477012319981a88823</MD5></FILE>

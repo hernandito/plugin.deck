@@ -1,0 +1,1 @@
+- First release: a compact, update-focused replacement for Plugins > Installed Plugins.

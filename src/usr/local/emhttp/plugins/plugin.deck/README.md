@@ -1,3 +1,3 @@
 **Plugin Deck**
 
-A compact, upgrade-first Plugins page: every plugin in one slim list with an Upgrade button where one is waiting, and the selected plugin's changelog, support links, Community Applications details and a plain account of what removing it would do, side by side.
+An improved, compact and more informative Plugins page. It replaces the stock Installed Plugins list: all plugins in one compact list with upgrades first, and the selected plugin's changelog, Community Applications details, links, warnings and removal details beside it.
