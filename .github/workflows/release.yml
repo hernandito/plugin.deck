@@ -43,12 +43,13 @@ jobs:
           set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet -- plugin.deck.plg; then
-            git add plugin.deck.plg
-            git commit -m "Release $VERSION: file list and MD5s [skip ci]"
+          # The .plg (file list, MD5s) and the icon copied in from branding/logo2.png.
+          if ! git diff --quiet -- plugin.deck.plg src/; then
+            git add plugin.deck.plg src/
+            git commit -m "Release $VERSION: icon, file list and MD5s [skip ci]"
             git push origin HEAD:main
           else
-            echo "plugin.deck.plg already current."
+            echo "plugin.deck.plg and icon already current."
           fi
           # The tag must point at the commit holding this .plg and these files.
           git tag -f "$VERSION"

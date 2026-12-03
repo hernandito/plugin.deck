@@ -26,6 +26,15 @@ On the server: **Plugins → Check all → Upgrade**.
 
 > **After each push, pull once** (GitHub Desktop: *Fetch origin*, then *Pull origin*). The bot's commit changes `plugin.deck.plg`, and your next push is refused until you have it.
 
+## Changing the icon or logos
+
+Edit only the files in `branding/`:
+
+- `branding/logo2.png` is **the icon everywhere**: the installed plugin, the Plugins page, Plugin Deck's own card and the Community Applications listing. On every push it is copied into the plugin for you (`src/…/images/plugin.deck.png`, which you never edit).
+- `branding/full-logo2.png` is the logo at the top of the README.
+
+The README and CA pick up `branding/` changes as soon as you push. Installed servers get the new icon with the next version, so change the version and add release notes as usual.
+
 ## Versioning
 
 The version is a date string, and Unraid compares it as text to decide whether there is a newer one:
@@ -39,6 +48,7 @@ The version is a date string, and Unraid compares it as text to decide whether t
 The run fails (red ✗ in *Actions*) and nothing is released when:
 
 - **the version has no release notes.** Add a `###<version>` line to `<CHANGES>`.
+- **the newest release notes are for a different version** than the version line. Usually you added `###2026.12.05` notes but forgot to change `<!ENTITY version …>`. Without this check the changed files would be re-released under the old version number, and nobody who already has it would be offered the update.
 - **the `.plg` is not valid XML.** Usually an `&` or `<` typed in the release notes: write `&amp;` and `&lt;`, or avoid them.
 - **a file name under `src/` has a space** or an `& < > "` character.
 

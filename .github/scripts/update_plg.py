@@ -40,8 +40,24 @@ if not m:
 version = m.group(1)
 if not re.search(r"^###\s*" + re.escape(version) + r"\s*$", text, re.M):
     fail(f"version {version} has no release notes: add a line '###{version}' and its notes to <CHANGES>")
+# The newest release notes must be for this version. Catches "added notes, forgot to change the version",
+# which would otherwise re-release changed files under the old version number (existing installs never update).
+changes = re.search(r"<CHANGES>(.*?)</CHANGES>", text, re.S)
+first = re.search(r"^###\s*(\S+)", changes.group(1) if changes else "", re.M)
+if first and first.group(1) != version:
+    fail(f"the newest entry in <CHANGES> is ###{first.group(1)}, but the version is {version}: "
+         f"change <!ENTITY version \"...\"> to {first.group(1)} (or put the ###{version} entry first)")
 if BEGIN not in text or END not in text:
     fail("the FILES:BEGIN / FILES:END markers are missing from plugin.deck.plg")
+
+# The icon lives in branding/: logo2.png there is the one file to edit. It is copied into the
+# plugin here, so the installed plugin, the Plugins page and CA always show the same picture.
+BRAND_ICON = ROOT / "branding/logo2.png"
+PLUGIN_ICON = SRC / "images/plugin.deck.png"
+if BRAND_ICON.is_file() and (not PLUGIN_ICON.is_file() or BRAND_ICON.read_bytes() != PLUGIN_ICON.read_bytes()):
+    PLUGIN_ICON.parent.mkdir(parents=True, exist_ok=True)
+    PLUGIN_ICON.write_bytes(BRAND_ICON.read_bytes())
+    print("  icon: copied branding/logo2.png -> images/plugin.deck.png")
 
 lines = []
 for f in sorted(p for p in SRC.rglob("*") if p.is_file()):
