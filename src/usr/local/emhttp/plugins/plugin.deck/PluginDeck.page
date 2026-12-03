@@ -33,7 +33,7 @@ body.pdk-on .tabs button.pdk-tab[aria-selected="true"]{
   --pdk-band:#e5e5e5;--pdk-line:#b4b4b4;--pdk-ink:#1d1d1d;
   background:var(--pdk-band)!important;border:1px solid var(--pdk-line)!important;border-bottom-color:var(--pdk-band)!important;
   border-radius:8px 8px 0 0!important;color:var(--pdk-ink)!important;opacity:1!important;box-shadow:none!important;
-  position:relative;z-index:2;font-weight:600!important}
+  position:relative;z-index:2;font-weight:500!important}
 body.pdk-on.pdk-dark .tabs button.pdk-tab[aria-selected="true"]{--pdk-band:#272727;--pdk-line:#4a4a4a;--pdk-ink:#ececec}
 </style>
 

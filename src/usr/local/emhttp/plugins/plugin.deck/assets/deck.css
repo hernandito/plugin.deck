@@ -7,6 +7,7 @@
   --upd:#d45e0b;--upd-hover:#b04c06;--upd-soft:#fdf0d8;--upd-line:#f0cf96;--upd-ink:#8a4b06;
   --ok:#15803d;--ok-soft:#dff1e5;--ok-ink:#14632f;--run:#1d4ed8;--run-soft:#e3eafc;--bad:#b91c1c;--bad-soft:#fff4f4;--bad-line:#f1c4c4;
   --cl-bg:#fafafa;--rowline:#ebebeb;--rowsel-line:#d6d6d6;
+  --track:#f6f6f6;--count-bg:#e5f9ff;--count-line:#a9d3e3;--count-ink:#36505a;
   --sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   font:14px/1.45 var(--sans);color:var(--ink);text-align:left;
 }
@@ -16,6 +17,7 @@
   --upd:#e2701c;--upd-hover:#f0853a;--upd-soft:#3b2c12;--upd-line:#6b4d1c;--upd-ink:#f5c27a;
   --ok:#4ade80;--ok-soft:#17321f;--ok-ink:#7ddf9f;--run:#8eb0ff;--run-soft:#1c2846;--bad:#f87171;--bad-soft:#3d1a1a;--bad-line:#6a2a2a;
   --cl-bg:#262626;--rowline:#333;--rowsel-line:#4a4a4a;
+  --track:#2e2e2e;--count-bg:#16323a;--count-line:#2f5560;--count-ink:#bfe6f2;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -30,7 +32,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visibl
 
 /* top bar */
 /* Top-left corner square: the page's active tab sits on it (PluginDeck.page styles that tab to match). */
-.top{background:var(--band);border:1px solid var(--line);border-radius:0 12px 0 0;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.top{background:var(--band);border:1px solid var(--line);border-radius:0 6px 0 0;padding:8px 14px;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
 .top h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
 .chip.upd{background:var(--upd-soft);border-color:var(--upd-line);color:var(--upd-ink)}
@@ -62,10 +64,14 @@ a.chip{text-decoration:none}
 
 /* filters */
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px}
-.seg{display:inline-flex;background:var(--band);padding:5px 12px;border-radius:9px;border:1px solid var(--line);flex-wrap:wrap}
-.seg button{height:28px;padding:0 10px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
-.seg button .c{font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+/* Segmented filter (Deck Style): light track, compact options with breathing room, the chosen one
+   in a pale orange tint, counts as round cyan badges centred inside each option. */
+.seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--track);padding:5px 6px;border-radius:8px;border:1px solid var(--line)}
+.seg button{height:22px;padding:0 8px;border-radius:6px;border:1px solid transparent;font-size:12.5px;font-weight:500;line-height:1;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+.seg button:hover{background:var(--hover)}
+.seg button.on{background:var(--upd-soft);border-color:var(--upd-line);color:var(--upd-ink);font-weight:600}
+.seg button .c{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:16px;padding:0 5px;border-radius:999px;
+  background:var(--count-bg);border:1px solid var(--count-line);color:var(--count-ink);font-size:10.5px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .search{flex:0 1 260px;margin-left:auto;display:flex;align-items:center;gap:8px;height:32px;padding:0 11px;background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--muted)}
 .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;padding:0;margin:0;height:auto;box-shadow:none}
 
