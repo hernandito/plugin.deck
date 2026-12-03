@@ -155,7 +155,10 @@ function plugin_info($link, $ca, $unraid) {
     $tmp = '/tmp/plugins/' . basename($url);
     if (is_file($tmp) && ($q = read_plg($tmp))) {
       $latest = $q['version'] ?? null;
-      $checked = filemtime($tmp);
+      // filectime, as Unraid's own page uses: the downloader keeps the server's date as the file's
+      // modification time (a GitHub release can be weeks old), but ctime is when Tower wrote it.
+      clearstatcache(true, $tmp);
+      $checked = filectime($tmp);
       $min = $q['min'] ?? null; $max = $q['max'] ?? null;
       $cmp = strcmp((string)$latest, $ver);
       if ($cmp > 0) {
