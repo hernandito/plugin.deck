@@ -15,6 +15,7 @@
     // Same custom CSS (Plugin Deck settings) as the main tab.
     if (window.PluginDeck && window.PluginDeck.registerShadow) window.PluginDeck.registerShadow(shadow);
     if (document.body.classList.contains('pdk-dark')) host.dataset.theme = 'dark';
+    if (document.body.classList.contains('pdk-themed')) host.dataset.follow = '';   // custom theme: see deck.js applyTheme
 
     const S = { files: null, q: '', url: '', force: false, error: null };
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

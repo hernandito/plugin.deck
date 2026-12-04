@@ -293,11 +293,14 @@ if ($action === 'settings') {
     $names = array_values(array_unique(array_filter(array_map(fn($n) => mb_substr(trim((string)$n), 0, 80), (array)($in['names'] ?? [])), 'strlen')));
     // customCss: the user's own overrides, applied inside Plugin Deck's Shadow DOM only (as style text, never as markup).
     $cur = ['names' => array_slice($names, 0, 20), 'newTab' => !empty($in['newTab']),
-            'customCss' => mb_substr(str_replace("\r\n", "\n", (string)($in['customCss'] ?? '')), 0, 65536)];
+            'customCss' => mb_substr(str_replace("\r\n", "\n", (string)($in['customCss'] ?? '')), 0, 65536),
+            // colours: auto (Deck style on stock themes, the theme's colours on a custom theme) | deck | theme
+            'colours' => in_array($in['colours'] ?? '', ['deck', 'theme'], true) ? $in['colours'] : 'auto'];
     @mkdir(dirname(PDK_SETTINGS), 0755, true);
     if (file_put_contents(PDK_SETTINGS . '.tmp', json_encode($cur, JSON_PRETTY_PRINT)) === false || !rename(PDK_SETTINGS . '.tmp', PDK_SETTINGS)) out(['error' => 'Could not save settings'], 500);
   }
-  out(['names' => $cur['names'] ?? [], 'newTab' => !empty($cur['newTab']), 'customCss' => (string)($cur['customCss'] ?? '')]);
+  out(['names' => $cur['names'] ?? [], 'newTab' => !empty($cur['newTab']), 'customCss' => (string)($cur['customCss'] ?? ''),
+       'colours' => in_array($cur['colours'] ?? '', ['deck', 'theme'], true) ? $cur['colours'] : 'auto']);
 }
 
 // .plg files on the flash drive that are not installed: plugins removed earlier (Unraid keeps

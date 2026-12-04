@@ -9,11 +9,60 @@
   shadow.innerHTML = `<link rel="stylesheet" href="${host.dataset.css}"><div class="app"><div class="loading">Loading plugins…</div></div>`;
   const app = shadow.querySelector('.app');
 
-  // Follow Unraid's light or dark theme (black/gray themes have a dark page background).
-  (function theme() {
-    const m = getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g);
-    if (m && m.length >= 3) { const [r, g, b] = m.map(Number); if ((0.299 * r + 0.587 * g + 0.114 * b) < 110) { host.dataset.theme = 'dark'; document.body.classList.add('pdk-dark'); } }
-  })();
+  /* ---------- colours: Deck style on Unraid's stock themes, the theme's own colours on a custom theme ----------
+   * Stock themes (white, black, gray, azure) keep Plugin Deck's own palette. A custom theme is one that changes
+   * Unraid's colour variables (--background-color, --text-color, ...): then Plugin Deck takes its surfaces, text
+   * and lines from those variables (deck.css, :host([data-follow])) and leaves Unraid's tabs to the theme.
+   * Setting "colours": auto (default) | deck (always Deck style) | theme (always follow the theme). */
+  const THEME_VARS = ['--background-color', '--text-color', '--border-color', '--mild-background-color', '--title-header-background-color', '--alt-text-color'];
+  const lum = (rgb) => { const m = String(rgb).match(/\d+(\.\d+)?/g); if (!m || m.length < 3) return null; const [r, g, b] = m.map(Number); return 0.299 * r + 0.587 * g + 0.114 * b; };
+  // True when the page's colour variables differ from the stock theme stylesheet Unraid loaded.
+  function customTheme() {
+    try {
+      const sheet = [...document.styleSheets].find((s) => /\/webGui\/styles\/themes\/[\w-]+\.css/.test(s.href || ''));
+      if (!sheet) return false;
+      const root = [...sheet.cssRules].find((r) => r.selectorText === ':root');
+      if (!root) return false;
+      const probe = document.createElement('span');
+      probe.style.display = 'none';
+      document.body.appendChild(probe);
+      const asColor = (v) => { probe.style.color = ''; probe.style.color = v; return probe.style.color ? getComputedStyle(probe).color : String(v).trim().toLowerCase(); };
+      const live = getComputedStyle(document.body);
+      let differs = false;
+      for (const name of THEME_VARS) {
+        const stock = root.style.getPropertyValue(name).trim();
+        if (!stock) continue;
+        probe.style.setProperty('--pdk-probe', stock);   // resolves var(--gray-100) etc. to the stock value
+        const want = asColor(getComputedStyle(probe).getPropertyValue('--pdk-probe').trim());
+        const haveRaw = live.getPropertyValue(name).trim();
+        if (!want || !haveRaw) continue;                  // unknown either way: not evidence of a custom theme
+        if (want !== asColor(haveRaw)) { differs = true; break; }
+      }
+      probe.remove();
+      return differs;
+    } catch (e) { return false; }   // cannot tell: keep Deck style
+  }
+  const IS_CUSTOM = customTheme();
+  function applyTheme(mode) {
+    const follow = mode === 'theme' || (mode !== 'deck' && IS_CUSTOM);
+    let dark;
+    if (follow) {
+      // A custom theme's page may be an image or glass, so judge light/dark by its text colour instead.
+      const p = document.createElement('span'); p.style.display = 'none'; p.style.color = 'var(--text-color)'; document.body.appendChild(p);
+      const l = lum(getComputedStyle(p).color); p.remove();
+      dark = l !== null && l > 140;
+    } else {
+      const l = lum(getComputedStyle(document.body).backgroundColor);
+      dark = l !== null && l < 110;
+    }
+    document.body.classList.toggle('pdk-dark', dark);
+    document.body.classList.toggle('pdk-themed', follow);
+    document.querySelectorAll('#pdk-host,#pdk-install-host').forEach((h) => {
+      if (dark) h.dataset.theme = 'dark'; else delete h.dataset.theme;
+      if (follow) h.dataset.follow = ''; else delete h.dataset.follow;
+    });
+  }
+  applyTheme('auto');
 
   /* ---------- state ---------- */
   const store = {
@@ -21,7 +70,7 @@
     set(k, v) { try { localStorage.setItem('pdk-' + k, JSON.stringify(v)); } catch (e) {} },
   };
   const S = {
-    data: null, filter: 'all', q: '', sel: store.get('sel', null), newTab: false, names: [], customCss: '',
+    data: null, filter: 'all', q: '', sel: store.get('sel', null), newTab: false, names: [], customCss: '', colours: 'auto',
     showAll: {}, showRm: {}, confirmRm: null, changes: {},
     checking: new Set(), failed: new Set(), checkingAll: false, busy: {},
   };
@@ -42,12 +91,12 @@
   }
   // The Install Plugin tab registers its shadow root so it gets the same custom CSS.
   window.PluginDeck = Object.assign(window.PluginDeck || {}, {
-    registerShadow(root) { if (!shadows.includes(root)) shadows.push(root); applyCustomCss(S.customCss, root); },
+    registerShadow(root) { if (!shadows.includes(root)) shadows.push(root); applyCustomCss(S.customCss, root); applyTheme(S.colours); },
   });
 
   /* ---------- settings: kept on the flash drive (api.php?action=settings) ---------- */
   function saveSettings() {
-    const body = new URLSearchParams({ csrf_token: window.csrf_token || '', settings: JSON.stringify({ names: S.names, newTab: S.newTab, customCss: S.customCss }) });
+    const body = new URLSearchParams({ csrf_token: window.csrf_token || '', settings: JSON.stringify({ names: S.names, newTab: S.newTab, customCss: S.customCss, colours: S.colours }) });
     fetch(`${API}?action=settings`, { method: 'POST', credentials: 'same-origin', body })
       .then((r) => r.json()).then((j) => { if (j.error) toast('Settings not saved: ' + j.error); })
       .catch(() => toast('Settings not saved: the server did not answer.'));
@@ -371,6 +420,12 @@
           <label class="newtab"><input type="checkbox" id="pdk-nt" ${S.newTab ? 'checked' : ''}>Open settings pages and links in a new tab</label>
         </section>
         <section>
+          <span class="k">Colours</span>
+          <label class="newtab"><input type="radio" name="pdk-col" value="auto" ${S.colours === 'auto' ? 'checked' : ''}>Automatic: Deck style on Unraid's own themes, your theme's colours on a custom theme${IS_CUSTOM ? ' <em>(custom theme found)</em>' : ''}</label>
+          <label class="newtab"><input type="radio" name="pdk-col" value="deck" ${S.colours === 'deck' ? 'checked' : ''}>Always Deck style</label>
+          <label class="newtab"><input type="radio" name="pdk-col" value="theme" ${S.colours === 'theme' ? 'checked' : ''}>Always follow the Unraid theme</label>
+        </section>
+        <section>
           <label class="k" for="pdk-css">Custom CSS</label>
           <textarea id="pdk-css" class="code" spellcheck="false" placeholder=":host { --upd: #d45e0b; }   /* colours */&#10;.row .n { font-weight: 600; }  /* any Plugin Deck element */">${esc(S.customCss)}</textarea>
           <p class="help">Your own style overrides for Plugin Deck, previewed as you type. They apply only inside Plugin Deck's two tabs, after its own styles, so they win; the rest of the webGUI is never affected. Change colours with <code>:host { --name: value; }</code> (for example <code>--upd</code>, <code>--band</code>, <code>--line</code>, <code>--bad</code>), or restyle any element by its class (<code>.row</code>, <code>.detail</code>, <code>.btn.upd</code>, <code>.cl</code>…). Use your browser's inspector to find a class. Saved on the flash drive.</p>
@@ -385,6 +440,7 @@
     paintChips();
     names.addEventListener('input', paintChips);
     css.addEventListener('input', () => applyCustomCss(css.value));
+    el.querySelectorAll('input[name="pdk-col"]').forEach((r) => r.addEventListener('change', () => applyTheme(r.value)));   // preview
     css.addEventListener('keydown', (e) => {   // Tab indents inside the CSS box instead of leaving it
       if (e.key !== 'Tab' || e.shiftKey) return;
       e.preventDefault();
@@ -402,6 +458,7 @@
       if (b.dataset.dlg === 'reset') { css.value = ''; applyCustomCss(''); css.focus(); return; }
       if (b.dataset.dlg === 'save') {
         S.names = parseNames(names.value); S.newTab = el.querySelector('#pdk-nt').checked; S.customCss = css.value;
+        S.colours = (el.querySelector('input[name="pdk-col"]:checked') || {}).value || 'auto'; applyTheme(S.colours);
         saveSettings(); closeSettings(true); render(); toast('Settings saved'); return;
       }
       closeSettings(false);
@@ -411,7 +468,7 @@
   // saved=false puts back the CSS that was in effect before the dialog opened.
   function closeSettings(saved) {
     if (!dlg) return;
-    if (!saved) applyCustomCss(S.customCss);
+    if (!saved) { applyCustomCss(S.customCss); applyTheme(S.colours); }
     dlg.el.remove(); dlg = null;
   }
 
@@ -586,7 +643,9 @@
   const getJSON = (q) => fetch(`${API}?${q}`, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   Promise.all([getJSON('action=list'), getJSON('action=settings').catch(() => ({}))])
     .then(([list, set]) => {
-      S.data = list; S.names = set.names || []; S.newTab = !!set.newTab; S.customCss = set.customCss || ''; applyCustomCss(S.customCss); readTasks(); render();
+      S.data = list; S.names = set.names || []; S.newTab = !!set.newTab; S.customCss = set.customCss || ''; applyCustomCss(S.customCss);
+      S.colours = ['deck', 'theme'].includes(set.colours) ? set.colours : 'auto'; applyTheme(S.colours);
+      readTasks(); render();
       // Like Unraid's own page: check every plugin for updates each time the page opens.
       checkAll(true);
     })

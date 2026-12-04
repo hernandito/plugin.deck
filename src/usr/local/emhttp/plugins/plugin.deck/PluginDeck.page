@@ -26,15 +26,16 @@ Cond="empty($_GET['classic'])"
 /* The stock list's buttons (it adds them to the tab bar) and its hidden tab. */
 body.pdk-on #checkall,body.pdk-on #updateall,body.pdk-on #removeall,body.pdk-on #tab1{display:none!important}
 body.pdk-on #displaybox{width:100%;margin:0 auto;padding:1rem 2rem 4rem;box-sizing:border-box}
-/* Join Plugin Deck's tabs to their top bars, like real tabs: same fill, no line between them, no gap. */
-body.pdk-on .tabs,body.pdk-on .tabs-container{align-items:flex-end!important}
+/* Join Plugin Deck's tabs to their top bars, like real tabs: same fill, no line between them, no gap.
+   Not on a custom theme (body.pdk-themed, set by deck.js): there the theme styles its own tabs. */
+body.pdk-on:not(.pdk-themed) .tabs,body.pdk-on:not(.pdk-themed) .tabs-container{align-items:flex-end!important}
 body.pdk-on .tab-content.pdk-panel{padding-top:0!important;margin-top:0!important}
-body.pdk-on .tabs button.pdk-tab[aria-selected="true"]{
+body.pdk-on:not(.pdk-themed) .tabs button.pdk-tab[aria-selected="true"]{
   --pdk-band:#e5e5e5;--pdk-line:#b4b4b4;--pdk-ink:#1d1d1d;
   background:var(--pdk-band)!important;border:1px solid var(--pdk-line)!important;border-bottom-color:var(--pdk-band)!important;
   border-radius:8px 8px 0 0!important;color:var(--pdk-ink)!important;opacity:1!important;box-shadow:none!important;
   position:relative;z-index:2;font-weight:500!important}
-body.pdk-on.pdk-dark .tabs button.pdk-tab[aria-selected="true"]{--pdk-band:#272727;--pdk-line:#4a4a4a;--pdk-ink:#ececec}
+body.pdk-on.pdk-dark:not(.pdk-themed) .tabs button.pdk-tab[aria-selected="true"]{--pdk-band:#272727;--pdk-line:#4a4a4a;--pdk-ink:#ececec}
 </style>
 
 <div id="pdk-host"

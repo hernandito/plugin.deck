@@ -20,6 +20,21 @@
   --track:#2e2e2e;--count-bg:#16323a;--count-line:#2f5560;--count-ink:#bfe6f2;
   color-scheme:dark;
 }
+/* Custom Unraid theme (or Settings › Colours › Follow the Unraid theme): surfaces, text and lines come from
+   the theme's own variables, so Plugin Deck sits in the theme instead of on top of it. Status colours and
+   the orange Upgrade button keep their light/dark values above. Never used on Unraid's stock themes. */
+:host([data-follow]){
+  --bg:transparent;
+  --band:var(--title-header-background-color,var(--mild-background-color));
+  --card:var(--mild-background-color,var(--background-color));
+  --ink:var(--text-color);--ink2:var(--text-color);--muted:var(--alt-text-color,var(--text-color));
+  --line:var(--border-color);--rowsel-line:var(--border-color);
+  --line2:color-mix(in srgb,var(--text-color) 14%,transparent);--rowline:color-mix(in srgb,var(--text-color) 10%,transparent);
+  --soft:color-mix(in srgb,var(--text-color) 7%,transparent);--cl-bg:color-mix(in srgb,var(--text-color) 4%,transparent);
+  --track:color-mix(in srgb,var(--text-color) 5%,transparent);
+  --hover:color-mix(in srgb,var(--text-color) 7%,transparent);--selrow:color-mix(in srgb,var(--text-color) 13%,transparent);
+  --sel:var(--text-color);--sel-ink:var(--background-color);
+}
 *,*::before,*::after{box-sizing:border-box}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;margin:0;text-transform:none;letter-spacing:normal}
 a{color:inherit}
