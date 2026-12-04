@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "plugin.deck">
 <!ENTITY author    "hernandito">
-<!ENTITY version   "2026.12.04b">
+<!ENTITY version   "2026.12.04c">
 <!ENTITY github    "hernandito/plugin.deck">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY src       "https://raw.githubusercontent.com/&github;/&version;/src/usr/local/emhttp/plugins/&name;">
@@ -25,6 +25,8 @@
         min="7.4.0">
 
 <CHANGES>
+###2026.12.04c
+- Fixed: after an update check, the Check all button could read "Checking…Check all" instead of "Check all".
 ###2026.12.04b
 - No more flicker while checking for updates: the list now updates only the rows that changed, so icons and rows stay still.
 - Fixed: on a narrow window the Settings dialog was cut off on the right; its options now wrap.
