@@ -59,14 +59,14 @@
   internet after the first install. Download URLs are pinned to the version tag.
 -->
 <!-- FILES:BEGIN - written automatically by .github/workflows/release.yml on every push; do not edit by hand -->
-<FILE Name="&cache;/PluginDeck.page"><URL>&src;/PluginDeck.page</URL><MD5>f9928896e9cfb94f5daa7fd98d1efa23</MD5></FILE>
+<FILE Name="&cache;/PluginDeck.page"><URL>&src;/PluginDeck.page</URL><MD5>79b8664beace01281d6475869763e97c</MD5></FILE>
 <FILE Name="&cache;/PluginDeckClassic.page"><URL>&src;/PluginDeckClassic.page</URL><MD5>37dd591ed54a14545b164137d3ba94da</MD5></FILE>
 <FILE Name="&cache;/README.md"><URL>&src;/README.md</URL><MD5>7dcf4e4a5e3ea99c2f0f95ec66dd27b0</MD5></FILE>
-<FILE Name="&cache;/assets/deck.css"><URL>&src;/assets/deck.css</URL><MD5>0730eca93f7dd733450857daca9a8551</MD5></FILE>
-<FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>9acd5293a18db5d0339e262bf2bb62c3</MD5></FILE>
-<FILE Name="&cache;/assets/install.js"><URL>&src;/assets/install.js</URL><MD5>33af6b1ca6378e477012319981a88823</MD5></FILE>
+<FILE Name="&cache;/assets/deck.css"><URL>&src;/assets/deck.css</URL><MD5>05ba0a4a999735877e4721ced96b7cf3</MD5></FILE>
+<FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>c9a5fa98a20135bf41cd06084f570eb5</MD5></FILE>
+<FILE Name="&cache;/assets/install.js"><URL>&src;/assets/install.js</URL><MD5>7a136348c521a6eaff591f39239ef821</MD5></FILE>
 <FILE Name="&cache;/images/plugin.deck.png"><URL>&src;/images/plugin.deck.png</URL><MD5>a64f9f8c6c63af3f2a8c7c27993f5e6e</MD5></FILE>
-<FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>f72ac544613ac6e38f1fd6728236b65f</MD5></FILE>
+<FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>49661d7bc4a4872e224c65eb035b9516</MD5></FILE>
 <!-- FILES:END -->
 
 <FILE Run="/bin/bash">
