@@ -503,8 +503,9 @@
       if (k && match) keyed.delete(k);
       if (match) {
         if (match !== cur) from.insertBefore(match, cur);    // a keyed row that moved
+        const after = match.nextSibling;                    // taken first: morph may replace match itself
         morph(match, next);
-        cur = match.nextSibling;
+        cur = after;
       } else {
         from.insertBefore(next, cur);                       // new node
       }
