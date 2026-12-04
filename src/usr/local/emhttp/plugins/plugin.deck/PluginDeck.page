@@ -23,6 +23,8 @@ Cond="empty($_GET['classic'])"
 @font-face{font-family:"pdk-fa";src:url("/webGui/styles/font-awesome.woff") format("woff");font-display:block}
 @font-face{font-family:"pdk-unraid";src:url("/webGui/styles/font-unraid.woff") format("woff");font-display:block}
 #pdk-host,#pdk-install-host{display:block;margin:-1px 0 0;position:relative;z-index:1}
+/* Custom theme (body.pdk-themed, set by deck.js): no tab join, so don't tuck the top bar under the tab row. */
+body.pdk-themed #pdk-host,body.pdk-themed #pdk-install-host{margin-top:0}
 /* The stock list's buttons (it adds them to the tab bar) and its hidden tab. */
 body.pdk-on #checkall,body.pdk-on #updateall,body.pdk-on #removeall,body.pdk-on #tab1{display:none!important}
 body.pdk-on #displaybox{width:100%;margin:0 auto;padding:1rem 2rem 4rem;box-sizing:border-box}

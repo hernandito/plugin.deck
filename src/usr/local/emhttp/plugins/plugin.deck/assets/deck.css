@@ -35,6 +35,12 @@
   --hover:color-mix(in srgb,var(--text-color) 7%,transparent);--selrow:color-mix(in srgb,var(--text-color) 13%,transparent);
   --sel:var(--text-color);--sel-ink:var(--background-color);
 }
+/* Custom theme only: no tab join, so the top bar keeps its top border and all four rounded corners. */
+:host([data-follow]) .top{border-radius:6px}
+/* Custom theme only: a glass theme's card colour can be see-through, so pop-ups paint it over a solid layer
+   of the theme's page colour. Where the card colour is solid, this looks exactly like the card colour. */
+:host([data-follow]) .dlg{background:linear-gradient(var(--card),var(--card)),var(--background-color,#888)}
+:host([data-follow]) .toast{background:linear-gradient(var(--sel),var(--sel)),var(--background-color,#888)}
 *,*::before,*::after{box-sizing:border-box}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;margin:0;text-transform:none;letter-spacing:normal}
 a{color:inherit}

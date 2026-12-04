@@ -268,6 +268,10 @@
       ${ex.length ? `<div class="extras">${ex.join('')}</div>` : ''}</div>`;
   }
 
+  // The page sits Plugin Deck one layer above the webGUI (z-index 1, for the tab join), which would trap the
+  // dialogs and screenshot viewer below a theme's floating menu bar. While one is open, lift the whole area.
+  function lift() { host.style.zIndex = (lb || dlg) ? '10150' : ''; }
+
   // Full-size screenshot viewer. Lives outside .app so re-rendering the page doesn't close it.
   let lb = null;
   function openShot(list, i) {
@@ -275,7 +279,7 @@
     lb = { list, i };
     const el = document.createElement('div');
     el.className = 'lb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Screenshot');
-    shadow.appendChild(el); lb.el = el; drawShot();
+    shadow.appendChild(el); lb.el = el; lift(); drawShot();
   }
   function drawShot() {
     if (!lb) return;
@@ -286,7 +290,7 @@
       <div class="cap">${multi ? `${lb.i + 1} of ${n} · ` : ''}<a href="${esc(lb.list[lb.i])}" target="_blank" rel="noopener" style="color:inherit">open original</a></div>`;
     lb.el.querySelector('.x').focus();
   }
-  function closeShot() { if (lb) { lb.el.remove(); lb = null; } }
+  function closeShot() { if (lb) { lb.el.remove(); lb = null; lift(); } }
   function stepShot(d) { if (lb) { lb.i = (lb.i + d + lb.list.length) % lb.list.length; drawShot(); } }
   document.addEventListener('keydown', (e) => {
     if (dlg && e.key === 'Escape') { e.preventDefault(); closeSettings(false); return; }
@@ -434,7 +438,7 @@
       <div class="dlf"><button class="btn" data-dlg="reset" title="Empty the Custom CSS box">Clear CSS</button><span class="grow"></span><button class="btn" data-dlg="cancel">Cancel</button><button class="btn upd" data-dlg="save">Save</button></div>
     </div>`;
     shadow.appendChild(el);
-    dlg = { el };
+    dlg = { el }; lift();
     const names = el.querySelector('#pdk-names'), css = el.querySelector('#pdk-css');
     const paintChips = () => { const on = parseNames(names.value).map((n) => n.toLowerCase()); el.querySelectorAll('.achip').forEach((c) => c.classList.toggle('on', on.includes(c.dataset.author.toLowerCase()))); };
     paintChips();
@@ -469,7 +473,7 @@
   function closeSettings(saved) {
     if (!dlg) return;
     if (!saved) { applyCustomCss(S.customCss); applyTheme(S.colours); }
-    dlg.el.remove(); dlg = null;
+    dlg.el.remove(); dlg = null; lift();
   }
 
   /* ---------- render ---------- */

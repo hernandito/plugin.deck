@@ -4,9 +4,13 @@ Cond="!empty($_GET['classic'])"
 ---
 <?php
 /* Plugin Deck - only on /Plugins?classic=... (Unraid's original Plugins page, which Plugin Deck
- * leaves completely untouched). Adds nothing but a link back to Plugin Deck in the tab bar, and
+ * leaves completely untouched). Adds nothing but a way back to Plugin Deck in the tab bar, and
  * opens the tab that was asked for: ?classic=install opens Install Plugin, anything else the list.
- * This page has no Title, so Unraid runs it without giving it a tab. */
+ * This page has no Title, so Unraid runs it without giving it a tab.
+ *
+ * The way back is drawn as one of Unraid's own tabs (same element and markup as a real tab, right
+ * after Install Plugin), so every theme, stock or custom, styles it like its other tabs. It is added
+ * after Unraid's tab script has run, so that script never treats it as a tab with a panel. */
 ?>
 <script>
 (function(){
@@ -14,12 +18,18 @@ Cond="!empty($_GET['classic'])"
   $(function(){
     var bar = document.querySelector('.tabs-container');
     if (!bar) return;
-    var a = document.createElement('a');
-    a.href = '/Plugins';
-    a.textContent = 'Plugin Deck view';
-    a.title = 'Back to Plugin Deck';
-    a.style.cssText = 'margin-left:auto;white-space:nowrap;font-size:.95em;padding:0 4px';
-    bar.appendChild(a);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', 'false');
+    b.setAttribute('tabindex', '-1');
+    b.setAttribute('aria-label', 'Back to Plugin Deck');
+    b.innerHTML = '<span class="left inline-flex flex-row items-center gap-1"><i class="fa fa-th-list title"></i>Plugin Deck</span>';
+    b.addEventListener('click', function(){ location.href = '/Plugins'; });
+    // Right after the last real tab: Unraid's own page appends its right-hand buttons (Check For Updates...)
+    // to the same row, so appending at the end would put this tab over there with them.
+    var tabs = bar.querySelectorAll('button[role="tab"]');
+    if (tabs.length) tabs[tabs.length - 1].after(b); else bar.appendChild(b);
   });
 })();
 </script>
