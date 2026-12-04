@@ -230,14 +230,18 @@ pre.code{margin:8px 0 0;padding:10px 12px;background:var(--card);border:1px soli
 .achip.on{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
 
 /* settings dialog */
-.mdl{position:fixed;inset:0;z-index:10150;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center;padding:24px}
-.dlg{width:min(720px,100%);max-height:calc(100vh - 48px);background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
+/* Extra room at the bottom keeps the dialog's buttons clear of floating page widgets (e.g. a theme's scroll buttons). */
+.mdl{position:fixed;inset:0;z-index:10150;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center;padding:24px 24px 80px}
+.dlg{width:min(720px,100%);max-height:calc(100vh - 104px);background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
 .dlh{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line2)}
 .dlh h2{margin:0;font-size:18px;font-weight:700;flex:1}
 .x2{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--ink2);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}
 .x2:hover{background:var(--line2);color:var(--ink)}
-.dlb{padding:16px 20px;overflow:auto;display:grid;gap:16px}
-.dlb section{display:grid;gap:6px}
+.dlb{padding:16px 20px;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.dlb section{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+/* In the dialog, option labels wrap on narrow screens instead of widening the dialog past the window. */
+.dlb .newtab{white-space:normal;align-items:flex-start;margin-left:0}
+.dlb .newtab input{margin-top:2px;flex:none}
 .dlb section+section{border-top:1px solid var(--line2);padding-top:14px}
 .dlb .inp{width:100%}
 .dlb code{font-family:var(--mono);font-size:12px;background:var(--soft);border-radius:4px;padding:0 4px}

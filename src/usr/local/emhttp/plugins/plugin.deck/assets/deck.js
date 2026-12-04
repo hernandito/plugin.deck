@@ -476,7 +476,49 @@
     dlg.el.remove(); dlg = null; lift();
   }
 
-  /* ---------- render ---------- */
+  /* ---------- render ----------
+   * The page is described as HTML, but applied by patching the existing elements in place (morph), so a
+   * redraw only touches what changed. Rebuilding everything on each update made the icons and rows
+   * flicker during update checks, which redraw once per plugin. Rows are matched by their plugin
+   * (data-sel), so a row that moves (e.g. into Upgrades) keeps its own icon. */
+  const keyOf = (n) => (n.nodeType === 1 ? n.getAttribute('data-sel') : null);
+  function morph(from, to) {
+    if (from.nodeType !== to.nodeType || from.nodeName !== to.nodeName) { from.replaceWith(to); return; }
+    if (from.nodeType !== 1) { if (from.nodeValue !== to.nodeValue) from.nodeValue = to.nodeValue; return; }
+    for (const a of [...from.attributes]) if (!to.hasAttribute(a.name)) from.removeAttribute(a.name);
+    for (const a of [...to.attributes]) if (from.getAttribute(a.name) !== a.value) from.setAttribute(a.name, a.value);
+    if (from.nodeName === 'INPUT') {
+      if (from.type === 'checkbox' || from.type === 'radio') from.checked = to.hasAttribute('checked');
+      else if (from.value !== (to.getAttribute('value') || '')) from.value = to.getAttribute('value') || '';
+    }
+    morphChildren(from, to);
+  }
+  function morphChildren(from, to) {
+    const keyed = new Map();
+    for (const c of from.childNodes) { const k = keyOf(c); if (k) keyed.set(k, c); }
+    let cur = from.firstChild;
+    for (const next of [...to.childNodes]) {
+      const k = keyOf(next);
+      let match = k ? keyed.get(k) : (cur && !keyOf(cur) ? cur : null);
+      if (k && match) keyed.delete(k);
+      if (match) {
+        if (match !== cur) from.insertBefore(match, cur);    // a keyed row that moved
+        morph(match, next);
+        cur = match.nextSibling;
+      } else {
+        from.insertBefore(next, cur);                       // new node
+      }
+    }
+    while (cur) { const n = cur.nextSibling; cur.remove(); cur = n; }   // leftovers
+  }
+  function setApp(html) {
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    if (!app.firstChild) { app.appendChild(t.content); return; }
+    const wrap = document.createElement('div');
+    wrap.appendChild(t.content);
+    morphChildren(app, wrap);
+  }
   function render() {
     if (!S.data) return;
     const list = visible();
@@ -487,7 +529,7 @@
 
     const q = shadow.getElementById('q'), focus = q && shadow.activeElement === q, pos = q ? q.selectionStart : 0;
     const sTop = (shadow.querySelector('.side .scroll') || {}).scrollTop || 0;
-    app.innerHTML = topBar() + filterBar() + `<div class="split"><div class="side"><div class="scroll">${side}</div></div>${list.length && p ? detail(p) : '<div class="detail"><div class="empty">Nothing selected.</div></div>'}</div>`;
+    setApp(topBar() + filterBar() + `<div class="split"><div class="side"><div class="scroll">${side}</div></div>${list.length && p ? detail(p) : '<div class="detail"><div class="empty">Nothing selected.</div></div>'}</div>`);
     const s2 = shadow.querySelector('.side .scroll'); if (s2) s2.scrollTop = sTop;
     if (focus) { const n = shadow.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); }
     if (p && S.changes[p.file] === undefined) loadChanges(p);
