@@ -303,6 +303,20 @@ if ($action === 'settings') {
        'colours' => in_array($cur['colours'] ?? '', ['deck', 'theme'], true) ? $cur['colours'] : 'auto']);
 }
 
+// Delete one removed plugin's .plg (Install Plugin tab, Removed plugins). Same as the X in Community
+// Applications' Previous Apps: it only deletes Unraid's reinstall copy, nothing else. Only a .plg file
+// directly inside /boot/config/plugins-removed can be deleted. POST only (Unraid checks csrf_token).
+if ($action === 'deleteremoved') {
+  if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['error' => 'POST only'], 405);
+  $file = (string)($_POST['file'] ?? '');
+  if (!preg_match('/^[A-Za-z0-9._ -]+\.plg$/', $file) || $file !== basename($file)) out(['error' => 'Bad file name'], 400);
+  $dir  = '/boot/config/plugins-removed';
+  $path = realpath("$dir/$file");
+  if ($path === false || dirname($path) !== $dir || !is_file($path)) out(['error' => 'Not found'], 404);
+  if (!@unlink($path)) out(['error' => 'Could not delete the file'], 500);
+  out(['ok' => true]);
+}
+
 // .plg files on the flash drive that are not installed: plugins removed earlier (Unraid keeps
 // them in plugins-removed) and any other .plg lying around, for the Install Plugin tab.
 if ($action === 'plgfiles') {

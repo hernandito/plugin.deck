@@ -85,6 +85,7 @@ a.chip{text-decoration:none}
 
 /* filters */
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px}
+.inst .bar{margin:16px 0 3px}   /* Install tab only */
 /* Segmented filter (Deck Style): light track, compact options with breathing room, the chosen one
    in a pale orange tint, counts as round cyan badges centred inside each option. */
 .seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--track);padding:5px 6px;border-radius:8px;border:1px solid var(--line)}
@@ -159,6 +160,7 @@ a.chip{text-decoration:none}
    together; the Remove box has its own frame. */
 .body>*+*:not(.danger){border-top:1px solid var(--line2);padding-top:14px}
 .hd .k{font-size:12px}
+.inst .k,.inst .hd .k{font-size:14px;align-content:end}   /* Install tab only */
 .k{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
 .hd{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .hd .m{font-size:12px;color:var(--muted)}

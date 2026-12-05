@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "plugin.deck">
 <!ENTITY author    "hernandito">
-<!ENTITY version   "2026.12.04c">
+<!ENTITY version   "2026.12.05">
 <!ENTITY github    "hernandito/plugin.deck">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY src       "https://raw.githubusercontent.com/&github;/&version;/src/usr/local/emhttp/plugins/&name;">
@@ -25,6 +25,9 @@
         min="7.4.0">
 
 <CHANGES>
+###2026.12.05
+- Install Plugin tab: each removed plugin now has a Delete button, next to Reinstall. It deletes Unraid's saved copy of the plugin (the .plg in /boot/config/plugins-removed), the same as the X in Community Applications' Previous Apps, so it also leaves that list. Click Delete, then Confirm delete. Nothing installed and no settings folder is touched, and the plugin can still be reinstalled from Apps.
+- Install Plugin tab: larger section labels, and a little more room above the Removed plugins list.
 ###2026.12.04c
 - Fixed: after an update check, the Check all button could read "Checking…Check all" instead of "Check all".
 ###2026.12.04b

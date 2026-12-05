@@ -53,7 +53,7 @@ Unraid's original page is unchanged and one click away under **Classic page**. R
 
 ## Install Plugin, rebuilt too
 
-The **Install Plugin** tab gets the same look, and one thing the stock tab never had: a list of **every plugin you removed** (Unraid quietly keeps their `.plg` files), newest first, each with a **Reinstall** button that fetches the latest version. Paste a URL or a flash path just like before, with *Force install* when you need it.
+The **Install Plugin** tab gets the same look, and one thing the stock tab never had: a list of **every plugin you removed** (Unraid quietly keeps their `.plg` files), newest first, each with a **Reinstall** button that fetches the latest version, and a **Delete** button that clears out the ones you'll never want back (it deletes only Unraid's saved `.plg` copy, like the X in Community Applications' Previous Apps). Paste a URL or a flash path just like before, with *Force install* when you need it.
 
 <p align="center">
   <img src="screenshots/install.png" alt="The Install Plugin tab with the list of removed plugins" width="900">
