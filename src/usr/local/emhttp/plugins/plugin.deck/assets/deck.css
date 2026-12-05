@@ -74,6 +74,10 @@ a.chip{text-decoration:none}
 .btn.danger:hover,.btn.danger.solid{background:var(--bad);border-color:var(--bad);color:#fff}
 .btn.danger.solid:hover{filter:brightness(.92)}
 .btn.danger[disabled]:hover{background:var(--card);color:var(--bad);border-color:var(--bad-line)}
+/* Red button colours without the name "danger", which is also the Remove box's layout class (.danger below). */
+.btn.del{color:var(--bad);border-color:var(--bad-line);background:var(--card)}
+.btn.del:hover,.btn.del.solid{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.del.solid:hover{filter:brightness(.92)}
 .spin{display:inline-block;width:11px;height:11px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:pdkspin .8s linear infinite}
 .spin.dim{color:var(--muted);margin-right:6px}
 @keyframes pdkspin{to{transform:rotate(360deg)}}

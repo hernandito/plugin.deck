@@ -59,8 +59,8 @@
     function delButton(f) {
       const file = f.path.replace(/^.*\//, '');
       return S.confirmDel === file
-        ? `<button class="btn sm danger solid" data-delrm="${esc(file)}" data-confirmed="1" title="Deletes ${esc(f.path)}. The plugin can still be reinstalled from Apps.">Confirm delete</button>`
-        : `<button class="btn sm danger" data-delrm="${esc(file)}" title="Delete Unraid's saved copy of this plugin (${esc(f.path)}). It also disappears from Apps › Previous Apps. Its settings folder, if any, is not touched.">Delete</button>`;
+        ? `<button class="btn sm del solid" data-delrm="${esc(file)}" data-confirmed="1" title="Deletes ${esc(f.path)}. The plugin can still be reinstalled from Apps.">Confirm delete</button>`
+        : `<button class="btn sm del" data-delrm="${esc(file)}" title="Delete Unraid's saved copy of this plugin (${esc(f.path)}). It also disappears from Apps › Previous Apps. Its settings folder, if any, is not touched.">Delete</button>`;
     }
     let delTimer = null;
     function deleteRemoved(file) {
