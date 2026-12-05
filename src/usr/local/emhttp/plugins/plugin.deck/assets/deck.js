@@ -123,6 +123,9 @@
 
   /* ---------- helpers ---------- */
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Links built from plugin or Community Applications data: http(s) only. esc() keeps a value inside its attribute,
+  // but a javascript: address would still run in the webGUI page when clicked.
+  const webUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : null);
   const fmtBytes = (b) => b < 1024 ? b + ' B' : b < 1048576 ? Math.round(b / 1024) + ' KB' : b < 1073741824 ? (b / 1048576).toFixed(1) + ' MB' : (b / 1073741824).toFixed(2) + ' GB';
   const ago = (t) => { if (!t) return ''; const s = Date.now() / 1000 - t; return s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 129600 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; };
   const ghOwner = (u) => ((u || '').match(/^https:\/\/github\.com\/([^/]+)/) || [])[1] || null;
@@ -235,11 +238,12 @@
 
   /* ---------- details ---------- */
   function linksHTML(p, tgt) {
-    const L = p.links, a = [];
-    if (L.forum) a.push(`<a class="btn" href="${esc(L.forum)}"${tgt} title="${L.forumFromCA ? 'Forum thread, from the Community Applications listing' : 'Unraid forum support thread'}">${SVG_FORUM}Support</a>`);
-    if (L.repo) a.push(`<a class="btn" href="${esc(L.repo)}"${tgt} title="${esc(L.repo.replace('https://', ''))}">${SVG_GH}Repo</a>`);
-    if (L.issues) a.push(`<a class="btn" href="${esc(L.issues)}"${tgt}>${SVG_ISSUE}Issues</a>`);
-    if (L.other) a.push(`<a class="btn" href="${esc(L.other)}"${tgt}>Website</a>`);
+    const L = p.links || {}, a = [];
+    const forum = webUrl(L.forum), repo = webUrl(L.repo), issues = webUrl(L.issues), other = webUrl(L.other);
+    if (forum) a.push(`<a class="btn" href="${esc(forum)}"${tgt} title="${L.forumFromCA ? 'Forum thread, from the Community Applications listing' : 'Unraid forum support thread'}">${SVG_FORUM}Support</a>`);
+    if (repo) a.push(`<a class="btn" href="${esc(repo)}"${tgt} title="${esc(repo.replace('https://', ''))}">${SVG_GH}Repo</a>`);
+    if (issues) a.push(`<a class="btn" href="${esc(issues)}"${tgt}>${SVG_ISSUE}Issues</a>`);
+    if (other) a.push(`<a class="btn" href="${esc(other)}"${tgt}>Website</a>`);
     return a;
   }
 
@@ -255,8 +259,9 @@
     if (f.license) facts.push(['License', esc(f.license)]);
     if (f.official) facts.push(['Made by', 'Lime Technology (official)']);
     const ex = [], tgt = ' target="_blank" rel="noopener"';
-    if (f.donate) ex.push(`<a class="btn sm" href="${esc(f.donate)}"${tgt}>♥ Donate</a>`);
-    if (f.video) ex.push(`<a class="btn sm" href="${esc(f.video)}"${tgt}>▶ Video</a>`);
+    const donate = webUrl(f.donate), video = webUrl(f.video);
+    if (donate) ex.push(`<a class="btn sm" href="${esc(donate)}"${tgt}>♥ Donate</a>`);
+    if (video) ex.push(`<a class="btn sm" href="${esc(video)}"${tgt}>▶ Video</a>`);
     const shots = (f.screenshots || []).filter((s) => /^https?:\/\//i.test(s));
     const shotsHTML = shots.length ? `<div class="shots">${shots.map((s, i) => `<button class="shot" data-shot="${i}" title="Screenshot ${i + 1} of ${shots.length}: click to enlarge"><img src="${esc(s)}" alt="Screenshot ${i + 1}" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>` : '';
     if (!p.about && !facts.length && !ex.length && !f.recReason && !shots.length) return '';
