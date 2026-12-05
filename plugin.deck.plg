@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "plugin.deck">
 <!ENTITY author    "hernandito">
-<!ENTITY version   "2026.12.04c">
+<!ENTITY version   "2026.12.05c">
 <!ENTITY github    "hernandito/plugin.deck">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY src       "https://raw.githubusercontent.com/&github;/&version;/src/usr/local/emhttp/plugins/&name;">
@@ -25,6 +25,8 @@
         min="7.4.0">
 
 <CHANGES>
+###2026.12.05c
+- Easier to read: the orange behind white text (the Upgrade, Install and Save buttons, the upgrade badges) is a little darker in light themes; in dark themes these, and "Yes, remove", use dark text. Version numbers on the selected row are a little lighter in dark themes. All of them now meet the WCAG AA contrast of 4.5:1.
 ###2026.12.04c
 - Fixed: after an update check, the Check all button could read "Checking…Check all" instead of "Check all".
 ###2026.12.04b
