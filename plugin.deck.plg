@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "plugin.deck">
 <!ENTITY author    "hernandito">
-<!ENTITY version   "2026.12.04c">
+<!ENTITY version   "2026.12.05a">
 <!ENTITY github    "hernandito/plugin.deck">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY src       "https://raw.githubusercontent.com/&github;/&version;/src/usr/local/emhttp/plugins/&name;">
@@ -22,9 +22,11 @@
         icon="plugin.deck.png"
         pluginURL="&pluginURL;"
         support="https://forums.unraid.net/topic/201516-plugin-plugin-deck-a-replacement-for-the-plugins-page/"
-        min="7.4.0">
+        min="7.3.6">
 
 <CHANGES>
+###2026.12.05a
+- Also runs on Unraid 7.3.6. Unraid added its single-plugin update check in 7.4.0; on 7.3.6 Plugin Deck runs the same "plugin check" step that Unraid's own page runs for each plugin, one plugin at a time, because before 7.4.0 that step shares one temporary file between checks. A check that takes longer than 30 seconds (a plugin address that is slow or does not answer) is stopped and shows "Check failed". On 7.4.0 and newer nothing changes.
 ###2026.12.04c
 - Fixed: after an update check, the Check all button could read "Checking…Check all" instead of "Check all".
 ###2026.12.04b

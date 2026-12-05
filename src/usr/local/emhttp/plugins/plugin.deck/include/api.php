@@ -136,6 +136,17 @@ function readme_title_text($name) {
   return [$title, $text ?: null];
 }
 
+/* ---------- update check for one plugin ---------- */
+
+// Unraid 7.4.0 added a single-plugin check to its own page (ShowPlugins.php?one=NAME). Older
+// versions ignore that parameter and check every plugin instead, so there Plugin Deck runs the same
+// per-plugin step Unraid's page runs inside that loop: "plugin check FILE.plg" (check_plugin()).
+const SHOWPLUGINS = EMHTTP . '/plugins/dynamix.plugin.manager/include/ShowPlugins.php';
+function unraid_has_one_check() {
+  static $has = null;
+  return $has ??= (bool)preg_match("/_GET\s*,\s*'one'/", (string)@file_get_contents(SHOWPLUGINS));
+}
+
 /* ---------- one plugin ---------- */
 
 function plugin_info($link, $ca, $unraid) {
@@ -269,6 +280,7 @@ if ($action === 'list') {
     'unraid' => $unraid,
     'plugins' => $list,
     'caAvailable' => (bool)$ca,
+    'oneCheck' => unraid_has_one_check(),
     'errors' => array_map('basename', glob('/boot/config/plugins-error/*.plg') ?: []),
     'stale' => array_map('basename', glob('/boot/config/plugins-stale/*.plg') ?: []),
   ]);
@@ -281,6 +293,30 @@ if ($action === 'one') {
   $path = "/var/log/plugins/$link.plg";
   $unraid = parse_ini_file('/etc/unraid-version')['version'] ?? '';
   out(['plugin' => is_link($path) ? plugin_info($path, ca_index(), $unraid) : null]);
+}
+
+// Update check of one plugin, for Unraid versions without ShowPlugins.php?one= (see above).
+// POST, so Unraid checks csrf_token first. Answers like action=one, with the fresh result.
+if ($action === 'check') {
+  if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['error' => 'POST only'], 405);
+  $link = basename((string)($_POST['link'] ?? ''));
+  if (!preg_match('/^[A-Za-z0-9._ -]+$/', $link)) out(['error' => 'Bad plugin name'], 400);
+  $path = "/var/log/plugins/$link.plg";
+  if (!is_link($path) || ($file = @readlink($path)) === false) out(['plugin' => null]);
+  // One check at a time: before 7.4.0 the update check's validation step writes one shared temp file
+  // (/tmp/validate-plugin.tmp), so two checks running together could spoil each other's result.
+  // Waits at most 10 s for a running check and gives each check 30 s, so a slow or hung plugin address
+  // never holds web server workers: the page shows "Check failed" for that plugin and moves on.
+  $lock = @fopen(PDK_CACHE . '/check.lock', 'c');
+  if (!$lock) out(['error' => 'Could not open the update check lock'], 500);
+  $until = microtime(true) + 10;
+  while (!flock($lock, LOCK_EX | LOCK_NB)) {
+    if (microtime(true) > $until) out(['error' => 'Another update check is still running', 'busy' => true], 503);
+    usleep(200000);
+  }
+  exec('timeout -k 5 30 ' . EMHTTP . '/plugins/dynamix.plugin.manager/scripts/plugin check ' . escapeshellarg(basename($file)) . ' 2>/dev/null', $o, $rc);
+  $unraid = parse_ini_file('/etc/unraid-version')['version'] ?? '';
+  out(['plugin' => plugin_info($path, ca_index(), $unraid), 'rc' => $rc]);
 }
 
 // Plugin Deck's own settings, kept on the flash drive so they survive reboots and follow every browser.

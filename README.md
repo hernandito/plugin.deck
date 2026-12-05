@@ -9,7 +9,7 @@
 
 <p align="center">
   <img alt="Replaces the Plugins page" src="https://img.shields.io/badge/replaces-Plugins%20page-d45e0b">
-  <img alt="Unraid 7.4+" src="https://img.shields.io/badge/Unraid-7.4%2B-f15a2c">
+  <img alt="Unraid 7.3.6+" src="https://img.shields.io/badge/Unraid-7.3.6%2B-f15a2c">
   <img alt="Changes no Unraid files" src="https://img.shields.io/badge/Unraid%20files%20changed-none-2ea043">
   <img alt="Classic page one click away" src="https://img.shields.io/badge/classic%20page-one%20click%20away-555">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-blue">
@@ -87,7 +87,7 @@ Plugin Deck is a standard Unraid plugin.
 https://raw.githubusercontent.com/hernandito/plugin.deck/main/plugin.deck.plg
 ```
 
-That's all: there is nothing to configure. The next time you open **Plugins**, you get Plugin Deck instead of the stock list. It installs offline-safe: every file is cached on the flash drive under `/boot/config/plugins/plugin.deck/<version>/`, so a boot needs no internet after the first install. Requires Unraid **7.4+**.
+That's all: there is nothing to configure. The next time you open **Plugins**, you get Plugin Deck instead of the stock list. It installs offline-safe: every file is cached on the flash drive under `/boot/config/plugins/plugin.deck/<version>/`, so a boot needs no internet after the first install. Requires Unraid **7.3.6+**.
 
 Your settings (*My names*, *Open in new tab*, *Custom CSS*) live in `/boot/config/plugins/plugin.deck/settings.json` and survive reboots and upgrades.
 
