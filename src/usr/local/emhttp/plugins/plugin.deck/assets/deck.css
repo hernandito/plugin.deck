@@ -11,7 +11,9 @@
   --sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   font:14px/1.45 var(--sans);color:var(--ink);text-align:left;
 }
-:host([data-theme="dark"]){
+/* Dark palette. :where() keeps this rule as specific as plain :host, so Custom CSS like ":host { --upd: ... }"
+   (added after this file) also wins in dark themes. */
+:host(:where([data-theme="dark"])){
   --bg:#1e1e1e;--band:#272727;--card:#2b2b2b;--soft:#333;--ink:#ececec;--ink2:#cfcfcf;--muted:#a0a0a0;--line:#4a4a4a;--line2:#383838;
   --accent:#ea6a2e;--accent-ink:#f08a55;--sel:#ececec;--sel-ink:#1d1d1d;--hover:#343434;--selrow:#3a3a3a;
   --upd:#e2701c;--upd-hover:#f0853a;--upd-soft:#3b2c12;--upd-line:#6b4d1c;--upd-ink:#f5c27a;
@@ -23,7 +25,8 @@
 /* Custom Unraid theme (or Settings › Colours › Follow the Unraid theme): surfaces, text and lines come from
    the theme's own variables, so Plugin Deck sits in the theme instead of on top of it. Status colours and
    the orange Upgrade button keep their light/dark values above. Never used on Unraid's stock themes. */
-:host([data-follow]){
+/* :where(), as for the dark palette: Custom CSS variables still win. */
+:host(:where([data-follow])){
   --bg:transparent;
   --band:var(--title-header-background-color,var(--mild-background-color));
   --card:var(--mild-background-color,var(--background-color));
