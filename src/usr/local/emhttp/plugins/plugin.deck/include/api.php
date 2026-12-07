@@ -224,7 +224,13 @@ function plugin_info($link, $ca, $unraid) {
   [$nf, $nb] = is_dir($flash) ? dir_size($flash) : [0, 0];
   $rm = $p['remove'];
   $q = preg_quote($flash, '#');
-  $deletes = (bool)preg_match("#rm\s+-[a-z]*r[a-z]*\s+[\"']?$q/?(\*)?[\"']?(\s|$|;)#mi", $rm);
+  // The whole folder goes when a recursive rm (-r, -rf, -fr, -f -r...) names it as any of its
+  // arguments: often the plugin's program folder comes first, the flash folder second.
+  $deletes = false;
+  foreach (preg_split('/\R/', $rm) as $line) {
+    if (!preg_match('#\brm\s+(?:-\w*\s+)*-\w*[rR]#', $line)) continue;
+    if (preg_match("#(^|[\s\"'])$q/?(\*)?[\"']?(\s|$|;|&|\|)#", $line)) { $deletes = true; break; }
+  }
   // Deletes only some files inside it (packages, markers): settings survive.
   $some = !$deletes && preg_match_all("#^\s*rm\s+[^\n]*$q/\S+#mi", $rm, $sm) ? array_values(array_unique(array_map(fn($l) => trim(preg_replace('/\s+(2>.*|\|\|.*|\\\\)$/', '', $l)), $sm[0]))) : [];
 
