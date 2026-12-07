@@ -121,6 +121,7 @@ a.chip{text-decoration:none}
 .tag.none{background:var(--soft);color:var(--ink2);border:1px dashed #9d9d9d}
 .tag.moved{background:var(--upd-soft);color:var(--upd-ink);border:1px solid var(--upd-line)}
 .tag.plain{background:var(--soft);color:var(--muted);border:1px solid var(--line2)}
+.tag.fork{background:var(--soft);color:var(--ink2);border:1px solid var(--line2)}
 
 /* split layout */
 /* The list is as tall as the details card (or fills the screen when the card is short): its rows
@@ -159,6 +160,7 @@ a.chip{text-decoration:none}
 .note{margin:0 22px 12px;padding:10px 12px;border-radius:10px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 .note.bad{background:var(--bad-soft);border:1px solid var(--bad-line)}.note.bad b{color:var(--bad)}
 .note.warn{background:var(--upd-soft);border:1px solid var(--upd-line)}.note.warn b{color:var(--upd-ink)}
+.note.info{background:var(--soft);border:1px solid var(--line2)}.note.info b{color:var(--ink)}
 .body{padding:16px 22px 22px;display:grid;gap:14px}
 /* A thin rule between the card's sections (About, versions, Changelog, files), so they don't run
    together; the Remove box has its own frame. */

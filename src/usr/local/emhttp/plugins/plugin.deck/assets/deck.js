@@ -172,6 +172,7 @@
   const mineTag = (p) => isMine(p) ? `<span class="mine" title="Matches your name as ${mineWhy(p).join(' and ')}">mine</span>` : '';
   const caTag = (p, long) => p.ca.state === 'none' ? `<span class="tag none" title="Not listed in Community Applications">${long ? 'Not in Community Applications' : 'Not in CA'}</span>`
     : p.ca.state === 'moved' ? `<span class="tag moved" title="Community Applications lists this plugin from a different address">${long ? 'CA lists a newer source' : 'New source'}</span>`
+    : p.ca.state === 'fork' ? `<span class="tag fork" title="A copy of a plugin that Community Applications lists from someone else">${long ? `Fork, installed from ${esc(p.ca.owner || 'another source')}` : 'Fork'}</span>`
     : (long && S.data.caAvailable ? '<span class="tag plain">In Community Applications</span>' : '');
 
   const SVG_GH = '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
@@ -373,6 +374,17 @@
       <span style="margin-top:6px"><button class="btn sm ${c.newDeprecated ? '' : 'upd'}" data-act="switchsrc" ${busyOf(p) ? 'disabled' : ''}>Switch to the new source</button></span></div>`;
   }
 
+  // A fork: installed from someone else's copy of a plugin that CA lists from its original author.
+  // Nothing is wrong, so no warning and no switch button: just where it comes from, and what the
+  // CA listing is, in case the user ever wants to go back to the original deliberately.
+  function forkNote(p) {
+    const c = p.ca;
+    const who = [c.newName ? `<b>${esc(c.newName)}</b>` : 'the original', c.newAuthor ? `by ${esc(c.newAuthor)}` : ''].filter(Boolean).join(' ');
+    return `<div class="note info"><b>A fork of a Community Applications plugin.</b>
+      <span>This copy is installed from <span class="ver">${esc(repoOf(c.installedFrom))}</span> and updates from there. CA lists ${who} from <span class="ver">${esc(repoOf(c.url))}</span>${c.newVersion ? `, version <span class="ver">${esc(c.newVersion)}</span>` : ''}.</span>
+      <span>Installing or updating it from Apps would replace this fork with the original.</span></div>`;
+  }
+
   function detail(p) {
     const href = p.launch ? '/' + p.launch : null, tgt = S.newTab ? ' target="_blank" rel="noopener"' : '';
     const acts = [];
@@ -385,7 +397,7 @@
     if (href || la.length) acts.push(`<label class="newtab"><input type="checkbox" id="newtab" ${S.newTab ? 'checked' : ''}>Open in new tab</label>`);
     const why = mineWhy(p);
     const latestSub = p.status === 'local' ? '<span class="sub">Installed is newer</span>' : p.checked ? `<span class="sub">Checked ${ago(p.checked)}</span>` : '<span class="sub">Not checked yet</span>';
-    const moved = p.ca.state === 'moved' ? movedNote(p) : '';
+    const moved = p.ca.state === 'moved' ? movedNote(p) : p.ca.state === 'fork' ? forkNote(p) : '';
     const warns = (p.warnings || []).map(([k, t, m]) => `<div class="note ${k === 'bad' ? 'bad' : 'warn'}"><b>${esc(t)}</b><span>${esc(m)}</span></div>`).join('');
     const cats = ((p.facts || {}).categories || []).map((c) => `<span class="tag plain">${esc(String(c).replace('-', ' › '))}</span>`).join('');
     return `<div class="detail"><div class="dh">${icon(p, 'l')}<div style="min-width:0"><h2>${esc(p.title)}${mineTag(p)}</h2>

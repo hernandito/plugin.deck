@@ -79,6 +79,15 @@ function norm_url($u) {
   return $u;
 }
 
+// Who publishes an address: the account on GitHub (or GitLab, Codeberg, Bitbucket), else the site.
+// Two addresses with the same owner are the same publisher (a moved or renamed repo); different
+// owners mean a fork, someone else's copy of the plugin.
+function url_owner($u) {
+  $n = norm_url($u);
+  if (preg_match('#^(raw\.githubusercontent\.com|gitlab\.com|codeberg\.org|bitbucket\.org)/([^/]+)/#', $n, $m)) return $m[2];
+  return explode('/', $n)[0];
+}
+
 function ca_index() {
   if (!is_file(CA_CATALOG)) return null;
   $cache = PDK_CACHE . '/ca-index-2.json';   // bump the number when the kept fields change
@@ -179,9 +188,16 @@ function plugin_info($link, $ca, $unraid) {
     $cands = $ca['byFile'][strtolower(basename($url ?: "$base.plg"))] ?? [];
     foreach ($cands as $c) if ($url && $c['_url'] === norm_url($url)) { $caEntry = $c; $caState = 'ca'; break; }
     if (!$caEntry && $cands) {
-      foreach ($cands as $c) if (empty($c['Deprecated'])) { $caOther = $c; break; }
-      $caOther = $caOther ?: $cands[0];
-      $caEntry = $caOther; $caState = 'moved';
+      // CA lists a plugin of the same file name from another address. From the same owner, it
+      // moved (a renamed repo, a new branch): offer the switch. From another owner, the installed
+      // one is a fork: say so calmly, and keep the original's CA details off this one's card.
+      $own = $url ? url_owner($url) : null;
+      $same = array_values(array_filter($cands, fn($c) => $own !== null && url_owner($c['_url']) === $own));
+      $pool = $same ?: $cands;
+      foreach ($pool as $c) if (empty($c['Deprecated'])) { $caOther = $c; break; }
+      $caOther = $caOther ?: $pool[0];
+      if ($same || !$url) { $caEntry = $caOther; $caState = 'moved'; }
+      else $caState = 'fork';
     }
   }
 
@@ -220,11 +236,13 @@ function plugin_info($link, $ca, $unraid) {
     'launch' => isset($p['launch']) ? ltrim($p['launch'], '/') : null,
     'icon' => resolve_icon($name, $p['icon'] ?? ''),
     'links' => ['forum' => $forum, 'forumFromCA' => $forum && $forum !== $support, 'repo' => $repo, 'issues' => $issues, 'other' => $other],
-    'ca' => ['state' => $caState, 'url' => $caState === 'moved' ? ($caOther['PluginURL'] ?? null) : null, 'installedFrom' => $url,
-             'newVersion' => $caState === 'moved' ? ($caOther['pluginVersion'] ?? null) : null,
-             'newAuthor' => $caState === 'moved' ? ($caOther['Author'] ?? ($caOther['PluginAuthor'] ?? null)) : null,
-             'newName' => $caState === 'moved' ? ($caOther['Name'] ?? null) : null,
-             'newDeprecated' => $caState === 'moved' && !empty($caOther['Deprecated'])],
+    // For a fork, "new..." describe the original that CA lists (shown for information only).
+    'ca' => ['state' => $caState, 'url' => $caOther ? ($caOther['PluginURL'] ?? null) : null, 'installedFrom' => $url,
+             'owner' => $url ? url_owner($url) : null,
+             'newVersion' => $caOther ? ($caOther['pluginVersion'] ?? null) : null,
+             'newAuthor' => $caOther ? ($caOther['Author'] ?? ($caOther['PluginAuthor'] ?? null)) : null,
+             'newName' => $caOther ? ($caOther['Name'] ?? null) : null,
+             'newDeprecated' => $caOther && !empty($caOther['Deprecated'])],
     'about' => $about,
     'facts' => $caEntry ? [
       'downloads' => isset($caEntry['downloads']) ? (int)$caEntry['downloads'] : null,
