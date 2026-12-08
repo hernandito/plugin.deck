@@ -9,11 +9,60 @@
   shadow.innerHTML = `<link rel="stylesheet" href="${host.dataset.css}"><div class="app"><div class="loading">Loading plugins…</div></div>`;
   const app = shadow.querySelector('.app');
 
-  // Follow Unraid's light or dark theme (black/gray themes have a dark page background).
-  (function theme() {
-    const m = getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g);
-    if (m && m.length >= 3) { const [r, g, b] = m.map(Number); if ((0.299 * r + 0.587 * g + 0.114 * b) < 110) { host.dataset.theme = 'dark'; document.body.classList.add('pdk-dark'); } }
-  })();
+  /* ---------- colours: Deck style on Unraid's stock themes, the theme's own colours on a custom theme ----------
+   * Stock themes (white, black, gray, azure) keep Plugin Deck's own palette. A custom theme is one that changes
+   * Unraid's colour variables (--background-color, --text-color, ...): then Plugin Deck takes its surfaces, text
+   * and lines from those variables (deck.css, :host([data-follow])) and leaves Unraid's tabs to the theme.
+   * Setting "colours": auto (default) | deck (always Deck style) | theme (always follow the theme). */
+  const THEME_VARS = ['--background-color', '--text-color', '--border-color', '--mild-background-color', '--title-header-background-color', '--alt-text-color'];
+  const lum = (rgb) => { const m = String(rgb).match(/\d+(\.\d+)?/g); if (!m || m.length < 3) return null; const [r, g, b] = m.map(Number); return 0.299 * r + 0.587 * g + 0.114 * b; };
+  // True when the page's colour variables differ from the stock theme stylesheet Unraid loaded.
+  function customTheme() {
+    try {
+      const sheet = [...document.styleSheets].find((s) => /\/webGui\/styles\/themes\/[\w-]+\.css/.test(s.href || ''));
+      if (!sheet) return false;
+      const root = [...sheet.cssRules].find((r) => r.selectorText === ':root');
+      if (!root) return false;
+      const probe = document.createElement('span');
+      probe.style.display = 'none';
+      document.body.appendChild(probe);
+      const asColor = (v) => { probe.style.color = ''; probe.style.color = v; return probe.style.color ? getComputedStyle(probe).color : String(v).trim().toLowerCase(); };
+      const live = getComputedStyle(document.body);
+      let differs = false;
+      for (const name of THEME_VARS) {
+        const stock = root.style.getPropertyValue(name).trim();
+        if (!stock) continue;
+        probe.style.setProperty('--pdk-probe', stock);   // resolves var(--gray-100) etc. to the stock value
+        const want = asColor(getComputedStyle(probe).getPropertyValue('--pdk-probe').trim());
+        const haveRaw = live.getPropertyValue(name).trim();
+        if (!want || !haveRaw) continue;                  // unknown either way: not evidence of a custom theme
+        if (want !== asColor(haveRaw)) { differs = true; break; }
+      }
+      probe.remove();
+      return differs;
+    } catch (e) { return false; }   // cannot tell: keep Deck style
+  }
+  const IS_CUSTOM = customTheme();
+  function applyTheme(mode) {
+    const follow = mode === 'theme' || (mode !== 'deck' && IS_CUSTOM);
+    let dark;
+    if (follow) {
+      // A custom theme's page may be an image or glass, so judge light/dark by its text colour instead.
+      const p = document.createElement('span'); p.style.display = 'none'; p.style.color = 'var(--text-color)'; document.body.appendChild(p);
+      const l = lum(getComputedStyle(p).color); p.remove();
+      dark = l !== null && l > 140;
+    } else {
+      const l = lum(getComputedStyle(document.body).backgroundColor);
+      dark = l !== null && l < 110;
+    }
+    document.body.classList.toggle('pdk-dark', dark);
+    document.body.classList.toggle('pdk-themed', follow);
+    document.querySelectorAll('#pdk-host,#pdk-install-host').forEach((h) => {
+      if (dark) h.dataset.theme = 'dark'; else delete h.dataset.theme;
+      if (follow) h.dataset.follow = ''; else delete h.dataset.follow;
+    });
+  }
+  applyTheme('auto');
 
   /* ---------- state ---------- */
   const store = {
@@ -21,7 +70,7 @@
     set(k, v) { try { localStorage.setItem('pdk-' + k, JSON.stringify(v)); } catch (e) {} },
   };
   const S = {
-    data: null, filter: 'all', q: '', sel: store.get('sel', null), newTab: false, names: [], customCss: '',
+    data: null, filter: 'all', q: '', sel: store.get('sel', null), newTab: false, names: [], customCss: '', colours: 'auto',
     showAll: {}, showRm: {}, confirmRm: null, changes: {},
     checking: new Set(), failed: new Set(), checkingAll: false, busy: {},
   };
@@ -42,12 +91,12 @@
   }
   // The Install Plugin tab registers its shadow root so it gets the same custom CSS.
   window.PluginDeck = Object.assign(window.PluginDeck || {}, {
-    registerShadow(root) { if (!shadows.includes(root)) shadows.push(root); applyCustomCss(S.customCss, root); },
+    registerShadow(root) { if (!shadows.includes(root)) shadows.push(root); applyCustomCss(S.customCss, root); applyTheme(S.colours); },
   });
 
   /* ---------- settings: kept on the flash drive (api.php?action=settings) ---------- */
   function saveSettings() {
-    const body = new URLSearchParams({ csrf_token: window.csrf_token || '', settings: JSON.stringify({ names: S.names, newTab: S.newTab, customCss: S.customCss }) });
+    const body = new URLSearchParams({ csrf_token: window.csrf_token || '', settings: JSON.stringify({ names: S.names, newTab: S.newTab, customCss: S.customCss, colours: S.colours }) });
     fetch(`${API}?action=settings`, { method: 'POST', credentials: 'same-origin', body })
       .then((r) => r.json()).then((j) => { if (j.error) toast('Settings not saved: ' + j.error); })
       .catch(() => toast('Settings not saved: the server did not answer.'));
@@ -123,6 +172,7 @@
   const mineTag = (p) => isMine(p) ? `<span class="mine" title="Matches your name as ${mineWhy(p).join(' and ')}">mine</span>` : '';
   const caTag = (p, long) => p.ca.state === 'none' ? `<span class="tag none" title="Not listed in Community Applications">${long ? 'Not in Community Applications' : 'Not in CA'}</span>`
     : p.ca.state === 'moved' ? `<span class="tag moved" title="Community Applications lists this plugin from a different address">${long ? 'CA lists a newer source' : 'New source'}</span>`
+    : p.ca.state === 'fork' ? `<span class="tag fork" title="A copy of a plugin that Community Applications lists from someone else">${long ? `Fork, installed from ${esc(p.ca.owner || 'another source')}` : 'Fork'}</span>`
     : (long && S.data.caAvailable ? '<span class="tag plain">In Community Applications</span>' : '');
 
   const SVG_GH = '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
@@ -219,6 +269,10 @@
       ${ex.length ? `<div class="extras">${ex.join('')}</div>` : ''}</div>`;
   }
 
+  // The page sits Plugin Deck one layer above the webGUI (z-index 1, for the tab join), which would trap the
+  // dialogs and screenshot viewer below a theme's floating menu bar. While one is open, lift the whole area.
+  function lift() { host.style.zIndex = (lb || dlg) ? '10150' : ''; }
+
   // Full-size screenshot viewer. Lives outside .app so re-rendering the page doesn't close it.
   let lb = null;
   function openShot(list, i) {
@@ -226,7 +280,7 @@
     lb = { list, i };
     const el = document.createElement('div');
     el.className = 'lb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Screenshot');
-    shadow.appendChild(el); lb.el = el; drawShot();
+    shadow.appendChild(el); lb.el = el; lift(); drawShot();
   }
   function drawShot() {
     if (!lb) return;
@@ -237,7 +291,7 @@
       <div class="cap">${multi ? `${lb.i + 1} of ${n} · ` : ''}<a href="${esc(lb.list[lb.i])}" target="_blank" rel="noopener" style="color:inherit">open original</a></div>`;
     lb.el.querySelector('.x').focus();
   }
-  function closeShot() { if (lb) { lb.el.remove(); lb = null; } }
+  function closeShot() { if (lb) { lb.el.remove(); lb = null; lift(); } }
   function stepShot(d) { if (lb) { lb.i = (lb.i + d + lb.list.length) % lb.list.length; drawShot(); } }
   document.addEventListener('keydown', (e) => {
     if (dlg && e.key === 'Escape') { e.preventDefault(); closeSettings(false); return; }
@@ -320,6 +374,17 @@
       <span style="margin-top:6px"><button class="btn sm ${c.newDeprecated ? '' : 'upd'}" data-act="switchsrc" ${busyOf(p) ? 'disabled' : ''}>Switch to the new source</button></span></div>`;
   }
 
+  // A fork: installed from someone else's copy of a plugin that CA lists from its original author.
+  // Nothing is wrong, so no warning and no switch button: just where it comes from, and what the
+  // CA listing is, in case the user ever wants to go back to the original deliberately.
+  function forkNote(p) {
+    const c = p.ca;
+    const who = [c.newName ? `<b>${esc(c.newName)}</b>` : 'the original', c.newAuthor ? `by ${esc(c.newAuthor)}` : ''].filter(Boolean).join(' ');
+    return `<div class="note info"><b>A fork of a Community Applications plugin.</b>
+      <span>This copy is installed from <span class="ver">${esc(repoOf(c.installedFrom))}</span> and updates from there. CA lists ${who} from <span class="ver">${esc(repoOf(c.url))}</span>${c.newVersion ? `, version <span class="ver">${esc(c.newVersion)}</span>` : ''}.</span>
+      <span>Installing or updating it from Apps would replace this fork with the original.</span></div>`;
+  }
+
   function detail(p) {
     const href = p.launch ? '/' + p.launch : null, tgt = S.newTab ? ' target="_blank" rel="noopener"' : '';
     const acts = [];
@@ -332,7 +397,7 @@
     if (href || la.length) acts.push(`<label class="newtab"><input type="checkbox" id="newtab" ${S.newTab ? 'checked' : ''}>Open in new tab</label>`);
     const why = mineWhy(p);
     const latestSub = p.status === 'local' ? '<span class="sub">Installed is newer</span>' : p.checked ? `<span class="sub">Checked ${ago(p.checked)}</span>` : '<span class="sub">Not checked yet</span>';
-    const moved = p.ca.state === 'moved' ? movedNote(p) : '';
+    const moved = p.ca.state === 'moved' ? movedNote(p) : p.ca.state === 'fork' ? forkNote(p) : '';
     const warns = (p.warnings || []).map(([k, t, m]) => `<div class="note ${k === 'bad' ? 'bad' : 'warn'}"><b>${esc(t)}</b><span>${esc(m)}</span></div>`).join('');
     const cats = ((p.facts || {}).categories || []).map((c) => `<span class="tag plain">${esc(String(c).replace('-', ' › '))}</span>`).join('');
     return `<div class="detail"><div class="dh">${icon(p, 'l')}<div style="min-width:0"><h2>${esc(p.title)}${mineTag(p)}</h2>
@@ -371,6 +436,12 @@
           <label class="newtab"><input type="checkbox" id="pdk-nt" ${S.newTab ? 'checked' : ''}>Open settings pages and links in a new tab</label>
         </section>
         <section>
+          <span class="k">Colours</span>
+          <label class="newtab"><input type="radio" name="pdk-col" value="auto" ${S.colours === 'auto' ? 'checked' : ''}>Automatic: Deck style on Unraid's own themes, your theme's colours on a custom theme${IS_CUSTOM ? ' <em>(custom theme found)</em>' : ''}</label>
+          <label class="newtab"><input type="radio" name="pdk-col" value="deck" ${S.colours === 'deck' ? 'checked' : ''}>Always Deck style</label>
+          <label class="newtab"><input type="radio" name="pdk-col" value="theme" ${S.colours === 'theme' ? 'checked' : ''}>Always follow the Unraid theme</label>
+        </section>
+        <section>
           <label class="k" for="pdk-css">Custom CSS</label>
           <textarea id="pdk-css" class="code" spellcheck="false" placeholder=":host { --upd: #d45e0b; }   /* colours */&#10;.row .n { font-weight: 600; }  /* any Plugin Deck element */">${esc(S.customCss)}</textarea>
           <p class="help">Your own style overrides for Plugin Deck, previewed as you type. They apply only inside Plugin Deck's two tabs, after its own styles, so they win; the rest of the webGUI is never affected. Change colours with <code>:host { --name: value; }</code> (for example <code>--upd</code>, <code>--band</code>, <code>--line</code>, <code>--bad</code>), or restyle any element by its class (<code>.row</code>, <code>.detail</code>, <code>.btn.upd</code>, <code>.cl</code>…). Use your browser's inspector to find a class. Saved on the flash drive.</p>
@@ -379,12 +450,13 @@
       <div class="dlf"><button class="btn" data-dlg="reset" title="Empty the Custom CSS box">Clear CSS</button><span class="grow"></span><button class="btn" data-dlg="cancel">Cancel</button><button class="btn upd" data-dlg="save">Save</button></div>
     </div>`;
     shadow.appendChild(el);
-    dlg = { el };
+    dlg = { el }; lift();
     const names = el.querySelector('#pdk-names'), css = el.querySelector('#pdk-css');
     const paintChips = () => { const on = parseNames(names.value).map((n) => n.toLowerCase()); el.querySelectorAll('.achip').forEach((c) => c.classList.toggle('on', on.includes(c.dataset.author.toLowerCase()))); };
     paintChips();
     names.addEventListener('input', paintChips);
     css.addEventListener('input', () => applyCustomCss(css.value));
+    el.querySelectorAll('input[name="pdk-col"]').forEach((r) => r.addEventListener('change', () => applyTheme(r.value)));   // preview
     css.addEventListener('keydown', (e) => {   // Tab indents inside the CSS box instead of leaving it
       if (e.key !== 'Tab' || e.shiftKey) return;
       e.preventDefault();
@@ -402,6 +474,7 @@
       if (b.dataset.dlg === 'reset') { css.value = ''; applyCustomCss(''); css.focus(); return; }
       if (b.dataset.dlg === 'save') {
         S.names = parseNames(names.value); S.newTab = el.querySelector('#pdk-nt').checked; S.customCss = css.value;
+        S.colours = (el.querySelector('input[name="pdk-col"]:checked') || {}).value || 'auto'; applyTheme(S.colours);
         saveSettings(); closeSettings(true); render(); toast('Settings saved'); return;
       }
       closeSettings(false);
@@ -411,11 +484,54 @@
   // saved=false puts back the CSS that was in effect before the dialog opened.
   function closeSettings(saved) {
     if (!dlg) return;
-    if (!saved) applyCustomCss(S.customCss);
-    dlg.el.remove(); dlg = null;
+    if (!saved) { applyCustomCss(S.customCss); applyTheme(S.colours); }
+    dlg.el.remove(); dlg = null; lift();
   }
 
-  /* ---------- render ---------- */
+  /* ---------- render ----------
+   * The page is described as HTML, but applied by patching the existing elements in place (morph), so a
+   * redraw only touches what changed. Rebuilding everything on each update made the icons and rows
+   * flicker during update checks, which redraw once per plugin. Rows are matched by their plugin
+   * (data-sel), so a row that moves (e.g. into Upgrades) keeps its own icon. */
+  const keyOf = (n) => (n.nodeType === 1 ? n.getAttribute('data-sel') : null);
+  function morph(from, to) {
+    if (from.nodeType !== to.nodeType || from.nodeName !== to.nodeName) { from.replaceWith(to); return; }
+    if (from.nodeType !== 1) { if (from.nodeValue !== to.nodeValue) from.nodeValue = to.nodeValue; return; }
+    for (const a of [...from.attributes]) if (!to.hasAttribute(a.name)) from.removeAttribute(a.name);
+    for (const a of [...to.attributes]) if (from.getAttribute(a.name) !== a.value) from.setAttribute(a.name, a.value);
+    if (from.nodeName === 'INPUT') {
+      if (from.type === 'checkbox' || from.type === 'radio') from.checked = to.hasAttribute('checked');
+      else if (from.value !== (to.getAttribute('value') || '')) from.value = to.getAttribute('value') || '';
+    }
+    morphChildren(from, to);
+  }
+  function morphChildren(from, to) {
+    const keyed = new Map();
+    for (const c of from.childNodes) { const k = keyOf(c); if (k) keyed.set(k, c); }
+    let cur = from.firstChild;
+    for (const next of [...to.childNodes]) {
+      const k = keyOf(next);
+      let match = k ? keyed.get(k) : (cur && !keyOf(cur) ? cur : null);
+      if (k && match) keyed.delete(k);
+      if (match) {
+        if (match !== cur) from.insertBefore(match, cur);    // a keyed row that moved
+        const after = match.nextSibling;                    // taken first: morph may replace match itself
+        morph(match, next);
+        cur = after;
+      } else {
+        from.insertBefore(next, cur);                       // new node
+      }
+    }
+    while (cur) { const n = cur.nextSibling; cur.remove(); cur = n; }   // leftovers
+  }
+  function setApp(html) {
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    if (!app.firstChild) { app.appendChild(t.content); return; }
+    const wrap = document.createElement('div');
+    wrap.appendChild(t.content);
+    morphChildren(app, wrap);
+  }
   function render() {
     if (!S.data) return;
     const list = visible();
@@ -426,7 +542,7 @@
 
     const q = shadow.getElementById('q'), focus = q && shadow.activeElement === q, pos = q ? q.selectionStart : 0;
     const sTop = (shadow.querySelector('.side .scroll') || {}).scrollTop || 0;
-    app.innerHTML = topBar() + filterBar() + `<div class="split"><div class="side"><div class="scroll">${side}</div></div>${list.length && p ? detail(p) : '<div class="detail"><div class="empty">Nothing selected.</div></div>'}</div>`;
+    setApp(topBar() + filterBar() + `<div class="split"><div class="side"><div class="scroll">${side}</div></div>${list.length && p ? detail(p) : '<div class="detail"><div class="empty">Nothing selected.</div></div>'}</div>`);
     const s2 = shadow.querySelector('.side .scroll'); if (s2) s2.scrollTop = sTop;
     if (focus) { const n = shadow.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); }
     if (p && S.changes[p.file] === undefined) loadChanges(p);
@@ -586,7 +702,9 @@
   const getJSON = (q) => fetch(`${API}?${q}`, { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   Promise.all([getJSON('action=list'), getJSON('action=settings').catch(() => ({}))])
     .then(([list, set]) => {
-      S.data = list; S.names = set.names || []; S.newTab = !!set.newTab; S.customCss = set.customCss || ''; applyCustomCss(S.customCss); readTasks(); render();
+      S.data = list; S.names = set.names || []; S.newTab = !!set.newTab; S.customCss = set.customCss || ''; applyCustomCss(S.customCss);
+      S.colours = ['deck', 'theme'].includes(set.colours) ? set.colours : 'auto'; applyTheme(S.colours);
+      readTasks(); render();
       // Like Unraid's own page: check every plugin for updates each time the page opens.
       checkAll(true);
     })

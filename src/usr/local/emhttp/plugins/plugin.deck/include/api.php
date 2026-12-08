@@ -82,6 +82,15 @@ function norm_url($u) {
   return $u;
 }
 
+// Who publishes an address: the account on GitHub (or GitLab, Codeberg, Bitbucket), else the site.
+// Two addresses with the same owner are the same publisher (a moved or renamed repo); different
+// owners mean a fork, someone else's copy of the plugin.
+function url_owner($u) {
+  $n = norm_url($u);
+  if (preg_match('#^(raw\.githubusercontent\.com|gitlab\.com|codeberg\.org|bitbucket\.org)/([^/]+)/#', $n, $m)) return $m[2];
+  return explode('/', $n)[0];
+}
+
 function ca_index() {
   if (!is_file(CA_CATALOG)) return null;
   $cache = PDK_CACHE . '/ca-index-2.json';   // bump the number when the kept fields change
@@ -182,9 +191,16 @@ function plugin_info($link, $ca, $unraid) {
     $cands = $ca['byFile'][strtolower(basename($url ?: "$base.plg"))] ?? [];
     foreach ($cands as $c) if ($url && $c['_url'] === norm_url($url)) { $caEntry = $c; $caState = 'ca'; break; }
     if (!$caEntry && $cands) {
-      foreach ($cands as $c) if (empty($c['Deprecated'])) { $caOther = $c; break; }
-      $caOther = $caOther ?: $cands[0];
-      $caEntry = $caOther; $caState = 'moved';
+      // CA lists a plugin of the same file name from another address. From the same owner, it
+      // moved (a renamed repo, a new branch): offer the switch. From another owner, the installed
+      // one is a fork: say so calmly, and keep the original's CA details off this one's card.
+      $own = $url ? url_owner($url) : null;
+      $same = array_values(array_filter($cands, fn($c) => $own !== null && url_owner($c['_url']) === $own));
+      $pool = $same ?: $cands;
+      foreach ($pool as $c) if (empty($c['Deprecated'])) { $caOther = $c; break; }
+      $caOther = $caOther ?: $pool[0];
+      if ($same || !$url) { $caEntry = $caOther; $caState = 'moved'; }
+      else $caState = 'fork';
     }
   }
 
@@ -211,7 +227,13 @@ function plugin_info($link, $ca, $unraid) {
   [$nf, $nb] = is_dir($flash) ? dir_size($flash) : [0, 0];
   $rm = $p['remove'];
   $q = preg_quote($flash, '#');
-  $deletes = (bool)preg_match("#rm\s+-[a-z]*r[a-z]*\s+[\"']?$q/?(\*)?[\"']?(\s|$|;)#mi", $rm);
+  // The whole folder goes when a recursive rm (-r, -rf, -fr, -f -r...) names it as any of its
+  // arguments: often the plugin's program folder comes first, the flash folder second.
+  $deletes = false;
+  foreach (preg_split('/\R/', $rm) as $line) {
+    if (!preg_match('#\brm\s+(?:-\w*\s+)*-\w*[rR]#', $line)) continue;
+    if (preg_match("#(^|[\s\"'])$q/?(\*)?[\"']?(\s|$|;|&|\|)#", $line)) { $deletes = true; break; }
+  }
   // Deletes only some files inside it (packages, markers): settings survive.
   $some = !$deletes && preg_match_all("#^\s*rm\s+[^\n]*$q/\S+#mi", $rm, $sm) ? array_values(array_unique(array_map(fn($l) => trim(preg_replace('/\s+(2>.*|\|\|.*|\\\\)$/', '', $l)), $sm[0]))) : [];
 
@@ -223,11 +245,13 @@ function plugin_info($link, $ca, $unraid) {
     'launch' => isset($p['launch']) ? ltrim($p['launch'], '/') : null,
     'icon' => resolve_icon($name, $p['icon'] ?? ''),
     'links' => ['forum' => $forum, 'forumFromCA' => $forum && $forum !== $support, 'repo' => $repo, 'issues' => $issues, 'other' => $other],
-    'ca' => ['state' => $caState, 'url' => $caState === 'moved' ? ($caOther['PluginURL'] ?? null) : null, 'installedFrom' => $url,
-             'newVersion' => $caState === 'moved' ? ($caOther['pluginVersion'] ?? null) : null,
-             'newAuthor' => $caState === 'moved' ? ($caOther['Author'] ?? ($caOther['PluginAuthor'] ?? null)) : null,
-             'newName' => $caState === 'moved' ? ($caOther['Name'] ?? null) : null,
-             'newDeprecated' => $caState === 'moved' && !empty($caOther['Deprecated'])],
+    // For a fork, "new..." describe the original that CA lists (shown for information only).
+    'ca' => ['state' => $caState, 'url' => $caOther ? ($caOther['PluginURL'] ?? null) : null, 'installedFrom' => $url,
+             'owner' => $url ? url_owner($url) : null,
+             'newVersion' => $caOther ? ($caOther['pluginVersion'] ?? null) : null,
+             'newAuthor' => $caOther ? ($caOther['Author'] ?? ($caOther['PluginAuthor'] ?? null)) : null,
+             'newName' => $caOther ? ($caOther['Name'] ?? null) : null,
+             'newDeprecated' => $caOther && !empty($caOther['Deprecated'])],
     'about' => $about,
     'facts' => $caEntry ? [
       'downloads' => isset($caEntry['downloads']) ? (int)$caEntry['downloads'] : null,
@@ -296,11 +320,28 @@ if ($action === 'settings') {
     $names = array_values(array_unique(array_filter(array_map(fn($n) => mb_substr(trim((string)$n), 0, 80), (array)($in['names'] ?? [])), 'strlen')));
     // customCss: the user's own overrides, applied inside Plugin Deck's Shadow DOM only (as style text, never as markup).
     $cur = ['names' => array_slice($names, 0, 20), 'newTab' => !empty($in['newTab']),
-            'customCss' => mb_substr(str_replace("\r\n", "\n", (string)($in['customCss'] ?? '')), 0, 65536)];
+            'customCss' => mb_substr(str_replace("\r\n", "\n", (string)($in['customCss'] ?? '')), 0, 65536),
+            // colours: auto (Deck style on stock themes, the theme's colours on a custom theme) | deck | theme
+            'colours' => in_array($in['colours'] ?? '', ['deck', 'theme'], true) ? $in['colours'] : 'auto'];
     @mkdir(dirname(PDK_SETTINGS), 0755, true);
     if (file_put_contents(PDK_SETTINGS . '.tmp', json_encode($cur, JSON_PRETTY_PRINT)) === false || !rename(PDK_SETTINGS . '.tmp', PDK_SETTINGS)) out(['error' => 'Could not save settings'], 500);
   }
-  out(['names' => $cur['names'] ?? [], 'newTab' => !empty($cur['newTab']), 'customCss' => (string)($cur['customCss'] ?? '')]);
+  out(['names' => $cur['names'] ?? [], 'newTab' => !empty($cur['newTab']), 'customCss' => (string)($cur['customCss'] ?? ''),
+       'colours' => in_array($cur['colours'] ?? '', ['deck', 'theme'], true) ? $cur['colours'] : 'auto']);
+}
+
+// Delete one removed plugin's .plg (Install Plugin tab, Removed plugins). Same as the X in Community
+// Applications' Previous Apps: it only deletes Unraid's reinstall copy, nothing else. Only a .plg file
+// directly inside /boot/config/plugins-removed can be deleted. POST only (Unraid checks csrf_token).
+if ($action === 'deleteremoved') {
+  if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['error' => 'POST only'], 405);
+  $file = (string)($_POST['file'] ?? '');
+  if (!preg_match('/^[A-Za-z0-9._ -]+\.plg$/', $file) || $file !== basename($file)) out(['error' => 'Bad file name'], 400);
+  $dir  = '/boot/config/plugins-removed';
+  $path = realpath("$dir/$file");
+  if ($path === false || dirname($path) !== $dir || !is_file($path)) out(['error' => 'Not found'], 404);
+  if (!@unlink($path)) out(['error' => 'Could not delete the file'], 500);
+  out(['ok' => true]);
 }
 
 // .plg files on the flash drive that are not installed: plugins removed earlier (Unraid keeps

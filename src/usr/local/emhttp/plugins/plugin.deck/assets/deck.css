@@ -20,6 +20,27 @@
   --track:#2e2e2e;--count-bg:#16323a;--count-line:#2f5560;--count-ink:#bfe6f2;
   color-scheme:dark;
 }
+/* Custom Unraid theme (or Settings › Colours › Follow the Unraid theme): surfaces, text and lines come from
+   the theme's own variables, so Plugin Deck sits in the theme instead of on top of it. Status colours and
+   the orange Upgrade button keep their light/dark values above. Never used on Unraid's stock themes. */
+:host([data-follow]){
+  --bg:transparent;
+  --band:var(--title-header-background-color,var(--mild-background-color));
+  --card:var(--mild-background-color,var(--background-color));
+  --ink:var(--text-color);--ink2:var(--text-color);--muted:var(--alt-text-color,var(--text-color));
+  --line:var(--border-color);--rowsel-line:var(--border-color);
+  --line2:color-mix(in srgb,var(--text-color) 14%,transparent);--rowline:color-mix(in srgb,var(--text-color) 10%,transparent);
+  --soft:color-mix(in srgb,var(--text-color) 7%,transparent);--cl-bg:color-mix(in srgb,var(--text-color) 4%,transparent);
+  --track:color-mix(in srgb,var(--text-color) 5%,transparent);
+  --hover:color-mix(in srgb,var(--text-color) 7%,transparent);--selrow:color-mix(in srgb,var(--text-color) 13%,transparent);
+  --sel:var(--text-color);--sel-ink:var(--background-color);
+}
+/* Custom theme only: no tab join, so the top bar keeps its top border and all four rounded corners. */
+:host([data-follow]) .top{border-radius:6px}
+/* Custom theme only: a glass theme's card colour can be see-through, so pop-ups paint it over a solid layer
+   of the theme's page colour. Where the card colour is solid, this looks exactly like the card colour. */
+:host([data-follow]) .dlg{background:linear-gradient(var(--card),var(--card)),var(--background-color,#888)}
+:host([data-follow]) .toast{background:linear-gradient(var(--sel),var(--sel)),var(--background-color,#888)}
 *,*::before,*::after{box-sizing:border-box}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;margin:0;text-transform:none;letter-spacing:normal}
 a{color:inherit}
@@ -53,6 +74,10 @@ a.chip{text-decoration:none}
 .btn.danger:hover,.btn.danger.solid{background:var(--bad);border-color:var(--bad);color:#fff}
 .btn.danger.solid:hover{filter:brightness(.92)}
 .btn.danger[disabled]:hover{background:var(--card);color:var(--bad);border-color:var(--bad-line)}
+/* Red button colours without the name "danger", which is also the Remove box's layout class (.danger below). */
+.btn.del{color:var(--bad);border-color:var(--bad-line);background:var(--card)}
+.btn.del:hover,.btn.del.solid{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.del.solid:hover{filter:brightness(.92)}
 .spin{display:inline-block;width:11px;height:11px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:pdkspin .8s linear infinite}
 .spin.dim{color:var(--muted);margin-right:6px}
 @keyframes pdkspin{to{transform:rotate(360deg)}}
@@ -64,6 +89,7 @@ a.chip{text-decoration:none}
 
 /* filters */
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px}
+.inst .bar{margin:16px 0 3px}   /* Install tab only */
 /* Segmented filter (Deck Style): light track, compact options with breathing room, the chosen one
    in a pale orange tint, counts as round cyan badges centred inside each option. */
 .seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--track);padding:5px 6px;border-radius:8px;border:1px solid var(--line)}
@@ -95,6 +121,7 @@ a.chip{text-decoration:none}
 .tag.none{background:var(--soft);color:var(--ink2);border:1px dashed #9d9d9d}
 .tag.moved{background:var(--upd-soft);color:var(--upd-ink);border:1px solid var(--upd-line)}
 .tag.plain{background:var(--soft);color:var(--muted);border:1px solid var(--line2)}
+.tag.fork{background:var(--soft);color:var(--ink2);border:1px solid var(--line2)}
 
 /* split layout */
 /* The list is as tall as the details card (or fills the screen when the card is short): its rows
@@ -133,11 +160,13 @@ a.chip{text-decoration:none}
 .note{margin:0 22px 12px;padding:10px 12px;border-radius:10px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 .note.bad{background:var(--bad-soft);border:1px solid var(--bad-line)}.note.bad b{color:var(--bad)}
 .note.warn{background:var(--upd-soft);border:1px solid var(--upd-line)}.note.warn b{color:var(--upd-ink)}
+.note.info{background:var(--soft);border:1px solid var(--line2)}.note.info b{color:var(--ink)}
 .body{padding:16px 22px 22px;display:grid;gap:14px}
 /* A thin rule between the card's sections (About, versions, Changelog, files), so they don't run
    together; the Remove box has its own frame. */
 .body>*+*:not(.danger){border-top:1px solid var(--line2);padding-top:14px}
 .hd .k{font-size:12px}
+.inst .k,.inst .hd .k{font-size:14px;align-content:end}   /* Install tab only */
 .k{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
 .hd{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .hd .m{font-size:12px;color:var(--muted)}
@@ -209,14 +238,18 @@ pre.code{margin:8px 0 0;padding:10px 12px;background:var(--card);border:1px soli
 .achip.on{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
 
 /* settings dialog */
-.mdl{position:fixed;inset:0;z-index:10150;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center;padding:24px}
-.dlg{width:min(720px,100%);max-height:calc(100vh - 48px);background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
+/* Extra room at the bottom keeps the dialog's buttons clear of floating page widgets (e.g. a theme's scroll buttons). */
+.mdl{position:fixed;inset:0;z-index:10150;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center;padding:24px 24px 80px}
+.dlg{width:min(720px,100%);max-height:calc(100vh - 104px);background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
 .dlh{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line2)}
 .dlh h2{margin:0;font-size:18px;font-weight:700;flex:1}
 .x2{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--ink2);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}
 .x2:hover{background:var(--line2);color:var(--ink)}
-.dlb{padding:16px 20px;overflow:auto;display:grid;gap:16px}
-.dlb section{display:grid;gap:6px}
+.dlb{padding:16px 20px;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.dlb section{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+/* In the dialog, option labels wrap on narrow screens instead of widening the dialog past the window. */
+.dlb .newtab{white-space:normal;align-items:flex-start;margin-left:0}
+.dlb .newtab input{margin-top:2px;flex:none}
 .dlb section+section{border-top:1px solid var(--line2);padding-top:14px}
 .dlb .inp{width:100%}
 .dlb code{font-family:var(--mono);font-size:12px;background:var(--soft);border-radius:4px;padding:0 4px}

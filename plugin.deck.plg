@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "plugin.deck">
 <!ENTITY author    "hernandito">
-<!ENTITY version   "2026.12.03a">
+<!ENTITY version   "2026.12.07a">
 <!ENTITY github    "hernandito/plugin.deck">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY src       "https://raw.githubusercontent.com/&github;/&version;/src/usr/local/emhttp/plugins/&name;">
@@ -25,6 +25,29 @@
         min="7.4.0">
 
 <CHANGES>
+###2026.12.07a
+- Fixed: the Remove section could say a plugin's uninstall keeps its flash folder (and settings) when it deletes it. It only recognised the folder as the first thing after "rm -rf"; now it is found anywhere on that line, with any order of rm's options.
+###2026.12.07
+- Forks are recognised. A plugin installed from someone else's copy of a plugin that Community Applications lists (a different GitHub account) is now tagged "Fork" with a short note, instead of "Has a new home" with a button that would replace it with the original.
+- A real new home (the same account, a renamed repo or another branch) still shows the switch, as before.
+###2026.12.05a
+- Fixed: the new Delete buttons in Removed plugins were taller than Reinstall, with their label stuck at the top.
+###2026.12.05
+- Install Plugin tab: each removed plugin now has a Delete button, next to Reinstall. It deletes Unraid's saved copy of the plugin (the .plg in /boot/config/plugins-removed), the same as the X in Community Applications' Previous Apps, so it also leaves that list. Click Delete, then Confirm delete. Nothing installed and no settings folder is touched, and the plugin can still be reinstalled from Apps.
+- Install Plugin tab: larger section labels, and a little more room above the Removed plugins list.
+###2026.12.04c
+- Fixed: after an update check, the Check all button could read "Checking…Check all" instead of "Check all".
+###2026.12.04b
+- No more flicker while checking for updates: the list now updates only the rows that changed, so icons and rows stay still.
+- Fixed: on a narrow window the Settings dialog was cut off on the right; its options now wrap.
+- The Settings dialog keeps clear of the bottom of the window, so floating buttons (such as a theme's scroll buttons) no longer cover Save.
+###2026.12.04a
+- Fixed: the Settings dialog and the screenshot viewer could open underneath a theme's floating menu bar.
+- Custom themes: the top bar keeps its top border and rounded corners, and the Settings dialog is no longer see-through on glass themes. Unraid's own themes are unchanged.
+- Classic page: the way back to Plugin Deck is now a third tab, next to Install Plugin, instead of a plain link, so every theme draws it like its other tabs.
+###2026.12.04
+- Custom themes: when a custom Unraid theme changes the webGUI's colours, Plugin Deck now takes its backgrounds, text and lines from that theme instead of drawing its own greys on top, and leaves the tabs to the theme. Unraid's own themes (White, Black, Gray, Azure) look exactly as before.
+- New setting, Colours: Automatic (the above), Always Deck style, or Always follow the Unraid theme. Status colours and the orange Upgrade button stay the same in every mode.
 ###2026.12.03a
 - New look for the filter row: a lighter track, more compact options with room around them, the chosen filter in a pale orange tint, and the counts as round badges.
 - A more compact top bar with crisper corners; the active tab uses a regular weight.
@@ -56,14 +79,14 @@
   internet after the first install. Download URLs are pinned to the version tag.
 -->
 <!-- FILES:BEGIN - written automatically by .github/workflows/release.yml on every push; do not edit by hand -->
-<FILE Name="&cache;/PluginDeck.page"><URL>&src;/PluginDeck.page</URL><MD5>f9928896e9cfb94f5daa7fd98d1efa23</MD5></FILE>
-<FILE Name="&cache;/PluginDeckClassic.page"><URL>&src;/PluginDeckClassic.page</URL><MD5>37dd591ed54a14545b164137d3ba94da</MD5></FILE>
+<FILE Name="&cache;/PluginDeck.page"><URL>&src;/PluginDeck.page</URL><MD5>a0eacaea3626a9c6d5f7e132b4a6d9b2</MD5></FILE>
+<FILE Name="&cache;/PluginDeckClassic.page"><URL>&src;/PluginDeckClassic.page</URL><MD5>8e1744c36393e3ce9b50082cac81f39c</MD5></FILE>
 <FILE Name="&cache;/README.md"><URL>&src;/README.md</URL><MD5>7dcf4e4a5e3ea99c2f0f95ec66dd27b0</MD5></FILE>
-<FILE Name="&cache;/assets/deck.css"><URL>&src;/assets/deck.css</URL><MD5>0730eca93f7dd733450857daca9a8551</MD5></FILE>
-<FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>9acd5293a18db5d0339e262bf2bb62c3</MD5></FILE>
-<FILE Name="&cache;/assets/install.js"><URL>&src;/assets/install.js</URL><MD5>33af6b1ca6378e477012319981a88823</MD5></FILE>
+<FILE Name="&cache;/assets/deck.css"><URL>&src;/assets/deck.css</URL><MD5>2a406e10802f3eb5411997d39bd93ea6</MD5></FILE>
+<FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>eb9de11edd6bb0d9dd9a4d93f467b99b</MD5></FILE>
+<FILE Name="&cache;/assets/install.js"><URL>&src;/assets/install.js</URL><MD5>ec7d881b47418fc769861ac7c580a650</MD5></FILE>
 <FILE Name="&cache;/images/plugin.deck.png"><URL>&src;/images/plugin.deck.png</URL><MD5>a64f9f8c6c63af3f2a8c7c27993f5e6e</MD5></FILE>
-<FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>f72ac544613ac6e38f1fd6728236b65f</MD5></FILE>
+<FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>3e10b7c2f27d506c2b150f0c3c18c569</MD5></FILE>
 <!-- FILES:END -->
 
 <FILE Run="/bin/bash">
