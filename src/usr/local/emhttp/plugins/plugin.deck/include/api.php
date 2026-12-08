@@ -10,7 +10,7 @@
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-const PDK_CACHE   = '/tmp/plugin.deck';
+const PDK_CACHE   = '/run/plugin.deck';
 const CA_CATALOG  = '/tmp/community.applications/tempFiles/templates_new.json';
 const EMHTTP      = '/usr/local/emhttp';
 const FORUM_RE    = '#^https?://(forums\.unraid\.net|(www\.|forums\.)?lime-technology\.com)/#i';
@@ -19,6 +19,20 @@ const FORUM_RE    = '#^https?://(forums\.unraid\.net|(www\.|forums\.)?lime-techn
 function http_url($s) { return (is_string($s) && preg_match('#^https?://#i', $s)) ? $s : null; }
 
 function out($data, $code = 200) { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); exit; }
+
+// /run is root-controlled; never reuse a shared /tmp cache or a symlink.
+function prepare_cache() {
+  if (!is_dir(PDK_CACHE)) @mkdir(PDK_CACHE, 0700);
+  clearstatcache(true, PDK_CACHE);
+  if (is_link(PDK_CACHE) || !is_dir(PDK_CACHE) || fileowner(PDK_CACHE) !== 0 ||
+      (fileperms(PDK_CACHE) & 0777) !== 0700) out(['error' => 'Unsafe cache directory'], 500);
+}
+
+function write_cache($path, $data) {
+  $tmp = tempnam(PDK_CACHE, '.cache-');
+  if ($tmp === false) return;
+  if (file_put_contents($tmp, $data) === false || !rename($tmp, $path)) @unlink($tmp);
+}
 
 /* ---------- .plg reading ---------- */
 
@@ -51,7 +65,7 @@ function glyph_map() {
       }
     }
   }
-  @file_put_contents($cache, json_encode($map));
+  write_cache($cache, json_encode($map));
   return $map;
 }
 
@@ -115,7 +129,7 @@ function ca_index() {
     $idx['byFile'][strtolower(basename($a['PluginURL']))][] = $e;
   }
   unset($all);
-  @file_put_contents($cache, json_encode($idx, JSON_INVALID_UTF8_SUBSTITUTE));
+  write_cache($cache, json_encode($idx, JSON_INVALID_UTF8_SUBSTITUTE));
   return $idx;
 }
 
@@ -280,7 +294,7 @@ function plugin_info($link, $ca, $unraid) {
 
 /* ---------- actions ---------- */
 
-@mkdir(PDK_CACHE, 0755, true);
+prepare_cache();
 $action = $_GET['action'] ?? 'list';
 
 if ($action === 'list') {
