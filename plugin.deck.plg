@@ -90,7 +90,7 @@
 <FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>eb9de11edd6bb0d9dd9a4d93f467b99b</MD5></FILE>
 <FILE Name="&cache;/assets/install.js"><URL>&src;/assets/install.js</URL><MD5>ec7d881b47418fc769861ac7c580a650</MD5></FILE>
 <FILE Name="&cache;/images/plugin.deck.png"><URL>&src;/images/plugin.deck.png</URL><MD5>a64f9f8c6c63af3f2a8c7c27993f5e6e</MD5></FILE>
-<FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>3e10b7c2f27d506c2b150f0c3c18c569</MD5></FILE>
+<FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>ae4fcf3e3c32598c12a944d47ade001e</MD5></FILE>
 <!-- FILES:END -->
 
 <FILE Run="/bin/bash">
