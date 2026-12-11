@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "plugin.deck">
 <!ENTITY author    "hernandito">
-<!ENTITY version   "2026.12.11">
+<!ENTITY version   "2026.12.11a">
 <!ENTITY github    "hernandito/plugin.deck">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY src       "https://raw.githubusercontent.com/&github;/&version;/src/usr/local/emhttp/plugins/&name;">
@@ -25,6 +25,12 @@
         min="7.4.0">
 
 <CHANGES>
+###2026.12.11a
+- Easier to read: the orange behind white text (Upgrade, Install and Save buttons, upgrade badges, "new" changelog tags) is a little darker in light themes; in dark themes these buttons, "Yes, remove" and Delete use dark text, and version numbers on the selected row are a little lighter. All now meet the WCAG AA contrast of 4.5:1. To keep the previous colours, see the Custom CSS in the release notes on the forum.
+- Azure and Gray themes: the page no longer slides under Unraid's sidebar menu.
+- Custom CSS colours such as ":host { --upd: ... }" now also apply in dark themes and on custom themes.
+- Links from plugin files and Community Applications are also checked on the page itself: only http(s) addresses become buttons.
+- Thanks to luuvasara for all three contributions.
 ###2026.12.11
 - Security: plugin files (.plg) are read without expanding external entities. A crafted .plg in /tmp/plugins or on the flash could otherwise have pulled any local file into what Plugin Deck shows. Found by the Community Applications review.
 - Security: links taken from plugins and Community Applications listings (website, issues, donate, video) must be http(s) addresses; the issues link must really be on github.com.

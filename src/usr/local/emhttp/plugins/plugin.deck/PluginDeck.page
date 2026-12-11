@@ -27,7 +27,9 @@ Cond="empty($_GET['classic'])"
 body.pdk-themed #pdk-host,body.pdk-themed #pdk-install-host{margin-top:0}
 /* The stock list's buttons (it adds them to the tab bar) and its hidden tab. */
 body.pdk-on #checkall,body.pdk-on #updateall,body.pdk-on #removeall,body.pdk-on #tab1{display:none!important}
-body.pdk-on #displaybox{width:100%;margin:0 auto;padding:1rem 2rem 4rem;box-sizing:border-box}
+body.pdk-on #displaybox{width:100%;margin:0 auto;padding-top:1rem;padding-right:2rem;padding-bottom:4rem;box-sizing:border-box}
+/* Sidebar themes (azure, gray) keep Unraid's own left padding, which makes room for the sidebar menu. */
+html:not(.Theme--sidebar) body.pdk-on #displaybox{padding-left:2rem}
 /* Join Plugin Deck's tabs to their top bars, like real tabs: same fill, no line between them, no gap.
    Not on a custom theme (body.pdk-themed, set by deck.js): there the theme styles its own tabs. */
 body.pdk-on:not(.pdk-themed) .tabs,body.pdk-on:not(.pdk-themed) .tabs-container{align-items:flex-end!important}
