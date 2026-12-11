@@ -10,17 +10,41 @@
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-const PDK_CACHE   = '/tmp/plugin.deck';
+const PDK_CACHE   = '/run/plugin.deck';      // root-only (see prepare_cache); not the shared /tmp
 const CA_CATALOG  = '/tmp/community.applications/tempFiles/templates_new.json';
 const EMHTTP      = '/usr/local/emhttp';
 const FORUM_RE    = '#^https?://(forums\.unraid\.net|(www\.|forums\.)?lime-technology\.com)/#i';
 
 function out($data, $code = 200) { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); exit; }
 
+// Only http(s) addresses become links; anything else (javascript:, data:, ...) is dropped.
+function http_url($s) { return (is_string($s) && preg_match('#^https?://#i', $s)) ? $s : null; }
+
+// The cache folder: in /run (root's own), created 0700, and refused if it is anything else
+// (a symlink, another owner, open permissions), so nobody else can plant or swap its files.
+function prepare_cache() {
+  if (!is_dir(PDK_CACHE)) @mkdir(PDK_CACHE, 0700);
+  clearstatcache(true, PDK_CACHE);
+  if (is_link(PDK_CACHE) || !is_dir(PDK_CACHE) || fileowner(PDK_CACHE) !== 0 || (fileperms(PDK_CACHE) & 0777) !== 0700)
+    out(['error' => 'Unsafe cache directory ' . PDK_CACHE], 500);
+}
+
+// Write a cache file through a temporary file and a rename: a symlink planted at the
+// path is replaced, never followed.
+function write_cache($path, $data) {
+  $tmp = tempnam(PDK_CACHE, '.cache-');
+  if ($tmp === false) return;
+  if (file_put_contents($tmp, $data) === false || !rename($tmp, $path)) @unlink($tmp);
+}
+
 /* ---------- .plg reading ---------- */
 
+// Reads .plg files nobody has reviewed (update candidates in /tmp/plugins, old ones on the
+// flash), so external entities must never be expanded: no LIBXML_NOENT, which would let a
+// .plg pull any local file (as root) into its fields. The .plg's own entities (&name;,
+// &version;...) still resolve, as in Unraid's own plugin manager.
 function read_plg($file) {
-  $xml = @simplexml_load_file($file, 'SimpleXMLElement', LIBXML_NOENT | LIBXML_NOCDATA | LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);
+  $xml = @simplexml_load_file($file, 'SimpleXMLElement', LIBXML_NOCDATA | LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);
   if (!$xml) return null;
   $a = [];
   foreach ($xml->attributes() as $k => $v) $a[strtolower($k)] = trim((string)$v);
@@ -48,7 +72,7 @@ function glyph_map() {
       }
     }
   }
-  @file_put_contents($cache, json_encode($map));
+  write_cache($cache, json_encode($map));
   return $map;
 }
 
@@ -97,7 +121,7 @@ function ca_index() {
     if (($idx['_stamp'] ?? 0) === $stamp) return $idx;
   }
   ini_set('memory_limit', '512M');
-  $all = @unserialize(file_get_contents(CA_CATALOG));
+  $all = @unserialize(file_get_contents(CA_CATALOG), ['allowed_classes' => false]);   // another plugin's file: arrays only
   if (!is_array($all)) return null;
   $keep = ['Name','PluginURL','Support','Project','Overview','CategoryList','License','Licence','downloads','FirstSeen','MinVer','MaxVer',
            'Requires','RecommendedReason','RecommendedWho','Screenshot','Video','DonateLink','DonateText','ModeratorComment','CAComment',
@@ -112,7 +136,7 @@ function ca_index() {
     $idx['byFile'][strtolower(basename($a['PluginURL']))][] = $e;
   }
   unset($all);
-  @file_put_contents($cache, json_encode($idx, JSON_INVALID_UTF8_SUBSTITUTE));
+  write_cache($cache, json_encode($idx, JSON_INVALID_UTF8_SUBSTITUTE));
   return $idx;
 }
 
@@ -207,8 +231,10 @@ function plugin_info($link, $ca, $unraid) {
   $forum = preg_match(FORUM_RE, $support) ? $support : (preg_match(FORUM_RE, $caSupport) ? $caSupport : null);
   $repo = github_repo($url) ?: github_repo($support) ?: github_repo($caEntry['Project'] ?? '') ?: github_repo($p['project'] ?? '');
   $issues = null;
-  foreach ([$support, $caSupport] as $s) if (preg_match('#github\.com/[^/]+/[^/]+/issues#i', $s)) { $issues = $s; break; }
-  $other = (!$forum && !$repo && $support && !preg_match('#github\.com#i', $support)) ? $support : null;
+  // Links come from other plugins' files and CA listings: only real http(s) addresses, and the
+  // issues link only when it truly is on github.com (anchored: "javascript:...//github.com/a/b/issues" is not).
+  foreach ([$support, $caSupport] as $s) if (preg_match('#^https?://github\.com/[^/]+/[^/]+/issues#i', $s)) { $issues = $s; break; }
+  $other = (!$forum && !$repo && http_url($support) && !preg_match('#github\.com#i', $support)) ? $support : null;
 
   // About
   [$rTitle, $rText] = readme_title_text($name);
@@ -257,7 +283,7 @@ function plugin_info($link, $ca, $unraid) {
       'requires' => $caEntry['Requires'] ?? null, 'license' => $caEntry['License'] ?? ($caEntry['Licence'] ?? null),
       'official' => !empty($caEntry['LTOfficial']), 'categories' => array_values(array_filter((array)($caEntry['CategoryList'] ?? []), fn($c) => $c !== 'Plugins')),
       'recReason' => $caEntry['RecommendedReason'] ?? null, 'recWho' => $caEntry['RecommendedWho'] ?? null,
-      'donate' => $caEntry['DonateLink'] ?? null, 'video' => $caEntry['Video'] ?? null,
+      'donate' => http_url($caEntry['DonateLink'] ?? null), 'video' => http_url($caEntry['Video'] ?? null),
       'screenshots' => array_values((array)($caEntry['Screenshot'] ?? [])),
     ] : ['minVer' => $p['min'] ?? null],
     'warnings' => array_values(array_filter([
@@ -277,7 +303,7 @@ function plugin_info($link, $ca, $unraid) {
 
 /* ---------- actions ---------- */
 
-@mkdir(PDK_CACHE, 0755, true);
+prepare_cache();
 $action = $_GET['action'] ?? 'list';
 
 if ($action === 'list') {

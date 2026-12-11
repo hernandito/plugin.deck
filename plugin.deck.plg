@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "plugin.deck">
 <!ENTITY author    "hernandito">
-<!ENTITY version   "2026.12.07a">
+<!ENTITY version   "2026.12.11">
 <!ENTITY github    "hernandito/plugin.deck">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY src       "https://raw.githubusercontent.com/&github;/&version;/src/usr/local/emhttp/plugins/&name;">
@@ -25,6 +25,10 @@
         min="7.4.0">
 
 <CHANGES>
+###2026.12.11
+- Security: plugin files (.plg) are read without expanding external entities. A crafted .plg in /tmp/plugins or on the flash could otherwise have pulled any local file into what Plugin Deck shows. Found by the Community Applications review.
+- Security: links taken from plugins and Community Applications listings (website, issues, donate, video) must be http(s) addresses; the issues link must really be on github.com.
+- Hardening: the Community Applications catalogue is read as plain data only, and Plugin Deck's cache moved from the shared /tmp to a root-only folder in /run, written safely.
 ###2026.12.07a
 - Fixed: the Remove section could say a plugin's uninstall keeps its flash folder (and settings) when it deletes it. It only recognised the folder as the first thing after "rm -rf"; now it is found anywhere on that line, with any order of rm's options.
 ###2026.12.07
@@ -111,8 +115,8 @@ for d in "$CONF"/*/; do
   esac
 done
 
-# Its Community Applications index is rebuilt on demand.
-rm -rf /tmp/plugin.deck
+# Its Community Applications index is rebuilt on demand (the cache moved from /tmp to /run).
+rm -rf /tmp/plugin.deck /run/plugin.deck
 
 chown -R root:root "$PLUGDIR"
 find "$PLUGDIR" -type d -exec chmod 755 {} +
@@ -133,7 +137,7 @@ echo ""
 <INLINE>
 <![CDATA[
 NAME="plugin.deck"
-rm -rf "/usr/local/emhttp/plugins/$NAME" /tmp/plugin.deck
+rm -rf "/usr/local/emhttp/plugins/$NAME" /tmp/plugin.deck /run/plugin.deck
 # Remove the cached download folders, keep settings.json.
 for d in "/boot/config/plugins/$NAME"/*/; do
   case "$(basename "$d")" in 20[0-9][0-9].[0-9][0-9].[0-9][0-9]*) rm -rf "$d" ;; esac
