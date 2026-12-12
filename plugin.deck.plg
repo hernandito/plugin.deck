@@ -89,14 +89,14 @@
   internet after the first install. Download URLs are pinned to the version tag.
 -->
 <!-- FILES:BEGIN - written automatically by .github/workflows/release.yml on every push; do not edit by hand -->
-<FILE Name="&cache;/PluginDeck.page"><URL>&src;/PluginDeck.page</URL><MD5>4433b643eb1da0c23b44f563ec21cab6</MD5></FILE>
-<FILE Name="&cache;/PluginDeckClassic.page"><URL>&src;/PluginDeckClassic.page</URL><MD5>8e1744c36393e3ce9b50082cac81f39c</MD5></FILE>
-<FILE Name="&cache;/README.md"><URL>&src;/README.md</URL><MD5>7dcf4e4a5e3ea99c2f0f95ec66dd27b0</MD5></FILE>
-<FILE Name="&cache;/assets/deck.css"><URL>&src;/assets/deck.css</URL><MD5>1f7b186a0b8dd54063d5a908b14159fb</MD5></FILE>
-<FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>409e09ff4dd544226ee4061d3a823316</MD5></FILE>
-<FILE Name="&cache;/assets/install.js"><URL>&src;/assets/install.js</URL><MD5>ec7d881b47418fc769861ac7c580a650</MD5></FILE>
-<FILE Name="&cache;/images/plugin.deck.png"><URL>&src;/images/plugin.deck.png</URL><MD5>a64f9f8c6c63af3f2a8c7c27993f5e6e</MD5></FILE>
-<FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>ae4fcf3e3c32598c12a944d47ade001e</MD5></FILE>
+<FILE Name="&cache;/PluginDeck.page"><URL>&src;/PluginDeck.page</URL><MD5>4433b643eb1da0c23b44f563ec21cab6</MD5><SHA256>ba16ce798645511e126c322c6a4c8cf3c02061482349ef8b7e67e03ce9c43199</SHA256></FILE>
+<FILE Name="&cache;/PluginDeckClassic.page"><URL>&src;/PluginDeckClassic.page</URL><MD5>8e1744c36393e3ce9b50082cac81f39c</MD5><SHA256>eb46153c2bc0374232f111b07960fac30ab9a436ebe88266f8f70bf5a33977c5</SHA256></FILE>
+<FILE Name="&cache;/README.md"><URL>&src;/README.md</URL><MD5>7dcf4e4a5e3ea99c2f0f95ec66dd27b0</MD5><SHA256>b700b4ded1a2648ba5e1aa000a139d38d5fea413759144ccfef0fc3326b566bc</SHA256></FILE>
+<FILE Name="&cache;/assets/deck.css"><URL>&src;/assets/deck.css</URL><MD5>1f7b186a0b8dd54063d5a908b14159fb</MD5><SHA256>337a572e4105083002ed8e4ab0c6a9f2ee921d661e44774cd7b7e7e641b695ea</SHA256></FILE>
+<FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>409e09ff4dd544226ee4061d3a823316</MD5><SHA256>5fb3208bc2b80d5f369dfbdc4a5ae56d5d910ef13e9aac46d3afeeefd6317679</SHA256></FILE>
+<FILE Name="&cache;/assets/install.js"><URL>&src;/assets/install.js</URL><MD5>ec7d881b47418fc769861ac7c580a650</MD5><SHA256>c6c67fbd7b0b8d2b627acd1d72d5801a8a3eecfefa8955723b56a461b75db1f4</SHA256></FILE>
+<FILE Name="&cache;/images/plugin.deck.png"><URL>&src;/images/plugin.deck.png</URL><MD5>a64f9f8c6c63af3f2a8c7c27993f5e6e</MD5><SHA256>0fe496032a8a4cd41b389e6e343fd20f94e64fde9fb5efa046070ff973f371f9</SHA256></FILE>
+<FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>ae4fcf3e3c32598c12a944d47ade001e</MD5><SHA256>eb361e7c78619e258b0f9db16a1e20cf1de8d9007446dcf8463fb5ff6a396149</SHA256></FILE>
 <!-- FILES:END -->
 
 <FILE Run="/bin/bash">
