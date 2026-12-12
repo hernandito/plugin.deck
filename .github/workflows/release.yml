@@ -5,7 +5,7 @@ name: release
 #
 # What it does:
 #   1. Writes the <FILE> list into plugin.deck.plg from everything under src/ (with MD5s,
-#      which Community Applications requires). Refuses if the version has no release notes.
+#      which Community Applications requires, and SHA256s). Refuses if the version has no release notes.
 #   2. Commits that .plg back to main when it changed ([skip ci], so this doesn't loop).
 #   3. Tags the version, because the .plg downloads every file from the version tag.
 
@@ -29,7 +29,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Write the file list and MD5s into plugin.deck.plg
+      - name: Write the file list, MD5s and SHA256s into plugin.deck.plg
         id: plg
         run: |
           set -euo pipefail

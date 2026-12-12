@@ -4,10 +4,11 @@
 Run by .github/workflows/release.yml on every push to main (you never need to run it).
 For every file under src/usr/local/emhttp/plugins/plugin.deck/ it writes one line
 
-    <FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>...</MD5></FILE>
+    <FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>...</MD5><SHA256>...</SHA256></FILE>
 
 between the FILES:BEGIN / FILES:END markers. Community Applications requires an MD5 on
-every downloaded file; on the GitHub runner the checkout has LF line endings (see
+every downloaded file; the SHA256 is the stronger check, and Unraid's plugin manager
+verifies both. On the GitHub runner the checkout has LF line endings (see
 .gitattributes), so these are exactly the bytes raw.githubusercontent.com serves.
 
 It also refuses to release when:
@@ -64,8 +65,10 @@ for f in sorted(p for p in SRC.rglob("*") if p.is_file()):
     rel = f.relative_to(SRC).as_posix()
     if re.search(r'[&<>"\s]', rel):
         fail(f"file name not allowed in a .plg (spaces or XML characters): {rel}")
-    md5 = hashlib.md5(f.read_bytes()).hexdigest()
-    lines.append(f'<FILE Name="&cache;/{rel}"><URL>&src;/{rel}</URL><MD5>{md5}</MD5></FILE>')
+    data = f.read_bytes()
+    md5 = hashlib.md5(data).hexdigest()
+    sha256 = hashlib.sha256(data).hexdigest()
+    lines.append(f'<FILE Name="&cache;/{rel}"><URL>&src;/{rel}</URL><MD5>{md5}</MD5><SHA256>{sha256}</SHA256></FILE>')
     print(f"  {md5}  {rel}")
 if not lines:
     fail(f"no files found under {SRC}")
