@@ -592,7 +592,11 @@
   // Update check for one plugin: Unraid's own per-plugin check (the same request the stock page sends).
   // Unraid before 7.4.0 has no per-plugin request (api.php reports oneCheck: false); there api.php runs
   // the same "plugin check" step that Unraid's page runs for each plugin.
+  // One check per plugin at a time: when Check all reaches a plugin whose own check still runs, it waits for that
+  // check instead of sending a second one (before 7.4.0 the second would wait for the first and could be refused as busy).
+  const pendingChecks = new Map();
   function checkOne(p) {
+    if (pendingChecks.has(p.link)) return pendingChecks.get(p.link);
     S.checking.add(p.link); S.failed.delete(p.link); render();
     // The fallback check may first wait up to 10 s for the one before it (api.php), then take up to 35 s.
     const fallback = !!(S.data && S.data.oneCheck === false);
@@ -606,14 +610,16 @@
           .catch(() => { bad = true; })
       : fetch(`${SHOWPLUGINS}?one=${encodeURIComponent(p.link)}`, { credentials: 'same-origin', signal: ctl.signal })
           .then((r) => r.text()).catch(() => null);
-    return req
+    const run = req
       .then(() => refreshOne(p.link)).catch(() => {})
       .finally(() => {
-        clearTimeout(timer); S.checking.delete(p.link);
+        pendingChecks.delete(p.link); clearTimeout(timer); S.checking.delete(p.link);
         const now = P().find((x) => x.link === p.link);
         if (now && (bad || now.status === 'unchecked' || now.status === 'stale')) S.failed.add(p.link);
         render();
       });
+    pendingChecks.set(p.link, run);
+    return run;
   }
   // Check everything, six at a time, so one slow plugin never holds up the rest.
   // quiet: the automatic check when the page opens (no "all up to date" message; only news is announced).
