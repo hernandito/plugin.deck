@@ -370,7 +370,8 @@ if ($action === 'check') {
   // (/tmp/validate-plugin.tmp), so two checks running together could spoil each other's result.
   // Waits at most 10 s for a running check and gives each check 30 s, so a slow or hung plugin address
   // never holds web server workers: the page shows "Check failed" for that plugin and moves on.
-  $lock = @fopen(PDK_CACHE . '/check.lock', 'c');
+  // 'e' (close-on-exec): "plugin check", its hook scripts and anything they leave running do not inherit the lock.
+  $lock = @fopen(PDK_CACHE . '/check.lock', 'ce');
   if (!$lock) out(['error' => 'Could not open the update check lock'], 500);
   $until = microtime(true) + 10;
   while (!flock($lock, LOCK_EX | LOCK_NB)) {
