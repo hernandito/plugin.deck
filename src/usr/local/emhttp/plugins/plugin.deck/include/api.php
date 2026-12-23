@@ -371,6 +371,7 @@ if ($action === 'check') {
   // Waits at most 10 s for a running check and gives each check 30 s, so a slow or hung plugin address
   // never holds web server workers: the page shows "Check failed" for that plugin and moves on.
   // 'e' (close-on-exec): "plugin check", its hook scripts and anything they leave running do not inherit the lock.
+  // Output goes to /dev/null: a process a hook script leaves running would keep exec() waiting on its pipe, past the 30 s.
   $lock = @fopen(PDK_CACHE . '/check.lock', 'ce');
   if (!$lock) out(['error' => 'Could not open the update check lock'], 500);
   $until = microtime(true) + 10;
@@ -378,7 +379,7 @@ if ($action === 'check') {
     if (microtime(true) > $until) out(['error' => 'Another update check is still running', 'busy' => true], 503);
     usleep(200000);
   }
-  exec('timeout -k 5 30 ' . EMHTTP . '/plugins/dynamix.plugin.manager/scripts/plugin check ' . escapeshellarg(basename($file)) . ' 2>/dev/null', $o, $rc);
+  exec('timeout -k 5 30 ' . EMHTTP . '/plugins/dynamix.plugin.manager/scripts/plugin check ' . escapeshellarg(basename($file)) . ' >/dev/null 2>&1', $o, $rc);
   $unraid = parse_ini_file('/etc/unraid-version')['version'] ?? '';
   out(['plugin' => plugin_info($path, ca_index(), $unraid), 'rc' => $rc]);
 }

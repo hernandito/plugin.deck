@@ -600,15 +600,16 @@
     S.checking.add(p.link); S.failed.delete(p.link); render();
     // The fallback check may first wait up to 10 s for the one before it (api.php), then take up to 35 s.
     const fallback = !!(S.data && S.data.oneCheck === false);
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), fallback ? 50000 : 20000);
-    // Fallback: a busy, refused, timed-out or failed check (HTTP error, "plugin check" exit code not 0)
-    // shows "Check failed", even when the plugin's last known status was fine.
+    let ctl, timer;
+    const arm = () => { clearTimeout(timer); ctl = new AbortController(); timer = setTimeout(() => ctl.abort(), fallback ? 50000 : 20000); return ctl.signal; };
+    // Fallback: a refused, timed-out or failed check (HTTP error, "plugin check" exit code not 0) shows "Check failed",
+    // even when the plugin's last known status was fine. Busy (another check still runs) is asked again, up to 3 times.
     let bad = false;
+    const ask = (again) => fetch(`${API}?action=check`, { method: 'POST', credentials: 'same-origin', signal: arm(), body: new URLSearchParams({ csrf_token: window.csrf_token || '', link: p.link }) })
+      .then((r) => r.json().catch(() => ({})).then((j) => { if (j.busy && again > 0) return ask(again - 1); if (!r.ok || j.rc !== 0) bad = true; }));
     const req = fallback
-      ? fetch(`${API}?action=check`, { method: 'POST', credentials: 'same-origin', signal: ctl.signal, body: new URLSearchParams({ csrf_token: window.csrf_token || '', link: p.link }) })
-          .then((r) => r.json().catch(() => ({})).then((j) => { if (!r.ok || j.rc !== 0) bad = true; }))
-          .catch(() => { bad = true; })
-      : fetch(`${SHOWPLUGINS}?one=${encodeURIComponent(p.link)}`, { credentials: 'same-origin', signal: ctl.signal })
+      ? ask(3).catch(() => { bad = true; })
+      : fetch(`${SHOWPLUGINS}?one=${encodeURIComponent(p.link)}`, { credentials: 'same-origin', signal: arm() })
           .then((r) => r.text()).catch(() => null);
     const run = req
       .then(() => refreshOne(p.link)).catch(() => {})
