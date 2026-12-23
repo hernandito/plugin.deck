@@ -100,10 +100,10 @@
 <FILE Name="&cache;/PluginDeckSettings.page"><URL>&src;/PluginDeckSettings.page</URL><MD5>920e9a8a52c55b23d5c2a46d8a0d4d7d</MD5><SHA256>a1bf57698d604bb0d616f7f24a022b4cac6d051329495b4f0088c5670f8f9405</SHA256></FILE>
 <FILE Name="&cache;/README.md"><URL>&src;/README.md</URL><MD5>7dcf4e4a5e3ea99c2f0f95ec66dd27b0</MD5><SHA256>b700b4ded1a2648ba5e1aa000a139d38d5fea413759144ccfef0fc3326b566bc</SHA256></FILE>
 <FILE Name="&cache;/assets/deck.css"><URL>&src;/assets/deck.css</URL><MD5>abbf0b791508ff5b26ed11afb8fb99f7</MD5><SHA256>583ef278db8462daad97fe0511bc67849f726bfc81aebbc942d5e9fc831faf04</SHA256></FILE>
-<FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>f1f67453b490649f906827196365d972</MD5><SHA256>f14a6754a18e94053f00c4b5df19bdf0dfae5492a04e61ef38f9d09d75e23638</SHA256></FILE>
+<FILE Name="&cache;/assets/deck.js"><URL>&src;/assets/deck.js</URL><MD5>3a09318f0e20fcdb2ff9ae9232c3c2ea</MD5><SHA256>32464759327e4fe8488edfef81885e3dd09b059f377a01b53ea00923e41b5dd6</SHA256></FILE>
 <FILE Name="&cache;/assets/install.js"><URL>&src;/assets/install.js</URL><MD5>ec7d881b47418fc769861ac7c580a650</MD5><SHA256>c6c67fbd7b0b8d2b627acd1d72d5801a8a3eecfefa8955723b56a461b75db1f4</SHA256></FILE>
 <FILE Name="&cache;/images/plugin.deck.png"><URL>&src;/images/plugin.deck.png</URL><MD5>a64f9f8c6c63af3f2a8c7c27993f5e6e</MD5><SHA256>0fe496032a8a4cd41b389e6e343fd20f94e64fde9fb5efa046070ff973f371f9</SHA256></FILE>
-<FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>094c6e39c326ce24b6678aac1a7c6b29</MD5><SHA256>e52718d761b574b55d0688532f98349d8a342bfe785c1c4b0080e3aa16aef3c1</SHA256></FILE>
+<FILE Name="&cache;/include/api.php"><URL>&src;/include/api.php</URL><MD5>7d39ca4bb8b83be129b032a2b2305498</MD5><SHA256>7b56aa94f42caca27f6c8f4b33ce8251c006868058b5ef299049ee366eecc1e4</SHA256></FILE>
 <!-- FILES:END -->
 
 <FILE Run="/bin/bash">
