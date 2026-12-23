@@ -59,7 +59,9 @@ body.pdk-on.pdk-dark:not(.pdk-themed) .tabs button.pdk-tab[aria-selected="true"]
   if (myTabId) document.getElementById(myTabId).classList.add('pdk-tab');
   // Unraid's tab script runs after every panel is in place and opens the tab named in cookie "one".
   var cookie = $.cookie('one');
-  if (myTabId && (!cookie || cookie === 'tab1')) $.cookie('one', myTabId);
+  // Coming from the Plugin Deck tile in Settings (?pdksettings=1): always open Plugin Deck's own tab.
+  var fromTile = /[?&]pdksettings=1\b/.test(location.search);
+  if (myTabId && (fromTile || !cookie || cookie === 'tab1')) $.cookie('one', myTabId);
 
   // Install Plugin tab: Plugin Deck's view replaces Unraid's form on this page
   // (the form is kept, hidden, so its own script still finds it). Classic is /Plugins?classic=install.

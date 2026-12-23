@@ -1,0 +1,13 @@
+Menu="Utilities"
+Title="Plugin Deck"
+Icon="plugin.deck.png"
+Markdown="false"
+---
+<?php
+/* Plugin Deck - its tile in Settings > User Utilities, next to the other plugins' tiles.
+ * Plugin Deck itself lives on the Plugins page (it replaces Installed Plugins) and keeps its settings
+ * in the gear dialog there, so this tile just opens that: /Plugins?pdksettings=1 shows Plugin Deck's
+ * tab and opens its settings dialog (PluginDeck.page and deck.js handle the flag). */
+?>
+<script>location.replace('/Plugins?pdksettings=1');</script>
+<p style="margin:20px 0">Opening <a href="/Plugins?pdksettings=1">Plugin Deck</a>…</p>

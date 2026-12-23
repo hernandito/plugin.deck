@@ -733,6 +733,14 @@
       S.data = list; S.names = set.names || []; S.newTab = !!set.newTab; S.customCss = set.customCss || ''; applyCustomCss(S.customCss);
       S.colours = ['deck', 'theme'].includes(set.colours) ? set.colours : 'auto'; applyTheme(S.colours);
       readTasks(); render();
+      // From the Plugin Deck tile in Settings > User Utilities (?pdksettings=1): open the settings dialog,
+      // and drop the flag from the address so a reload doesn't open it again.
+      const qs = new URLSearchParams(location.search);
+      if (qs.get('pdksettings') === '1') {
+        qs.delete('pdksettings');
+        history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash);
+        openSettings();
+      }
       // Like Unraid's own page: check every plugin for updates each time the page opens.
       checkAll(true);
     })
