@@ -343,6 +343,8 @@ if ($action === 'list') {
     'unraid' => $unraid,
     'plugins' => $list,
     'caAvailable' => (bool)$ca,
+    // CA installed, so its list can be reloaded from here (CA empties it every time CA itself is updated)
+    'caInstalled' => is_file(EMHTTP . '/plugins/community.applications/include/exec.php'),
     'oneCheck' => unraid_has_one_check(),
     'errors' => array_map('basename', glob('/boot/config/plugins-error/*.plg') ?: []),
     'stale' => array_map('basename', glob('/boot/config/plugins-stale/*.plg') ?: []),

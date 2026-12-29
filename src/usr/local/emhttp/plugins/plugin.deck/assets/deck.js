@@ -73,6 +73,7 @@
     data: null, filter: 'all', q: '', sel: store.get('sel', null), newTab: false, names: [], customCss: '', colours: 'auto',
     showAll: {}, showRm: {}, confirmRm: null, changes: {},
     checking: new Set(), failed: new Set(), checkingAll: false, busy: {},
+    caLoad: '',   // '' | 'loading' | 'failed': reloading Community Applications' list (see caReload)
   };
   const P = () => (S.data ? S.data.plugins : []);
 
@@ -226,8 +227,29 @@
       ['unchecked', 'Not checked', 'No recent update check for this plugin']];
     return `<div class="bar"><div class="seg" role="group" aria-label="Filter">${F.map(([k, l, t]) => `<button class="${S.filter === k ? 'on' : ''}" data-filter="${k}" title="${esc(t)}">${l}<span class="c">${n[k]}</span></button>`).join('')}</div>
       <label class="search">${SVG_SEARCH}<input id="q" type="search" placeholder="Search plugins" autocomplete="off" value="${esc(S.q)}"></label></div>` +
-      // CA rebuilds its list the first time its Apps page is opened after it is installed or updated.
-      (S.data.caAvailable ? '' : '<div class="note info canote"><b>Community Applications\' list isn\'t loaded yet.</b><span>Open the Apps tab once, then come back: Plugin Deck will show which plugins CA lists.</span></div>');
+      caNote();
+  }
+
+  // CA empties its app list every time CA itself is updated, and normally rebuilds it only when its Apps page is
+  // opened. Until then Plugin Deck can't say which plugins CA lists (or which are yours by CA's author name).
+  function caNote() {
+    if (S.data.caAvailable || !S.data.caInstalled) return '';
+    if (S.caLoad === 'loading') return '<div class="note info canote"><b><span class="spin"></span> Community Applications was updated: reloading its list…</b><span>This takes a few seconds. Then Plugin Deck shows again which plugins CA lists.</span></div>';
+    return `<div class="note info canote"><b>Community Applications' list isn't loaded${S.caLoad === 'failed' ? ': reloading it didn\'t work' : ''}.</b>`
+      + '<span>CA empties it every time CA itself is updated. <button class="btn sm" data-act="caload">Load it now</button> or open the <a href="/Apps">Apps</a> tab once.</span></div>';
+  }
+  // Ask CA to rebuild its list: the same request CA's own Apps page sends when it opens (action force_update).
+  // A plain form post (Unraid's login check hangs on multipart posts); give up after 2 minutes.
+  function caReload() {
+    if (S.caLoad === 'loading') return;
+    S.caLoad = 'loading'; render();
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 120000);
+    fetch('/plugins/community.applications/include/exec.php', { method: 'POST', credentials: 'same-origin', signal: ac.signal,
+      body: new URLSearchParams({ action: 'force_update', csrf_token: window.csrf_token || '' }) })
+      .then((r) => r.text()).catch(() => null)
+      .then(() => { clearTimeout(t); return reloadAll(); })
+      .then(() => { S.caLoad = S.data.caAvailable ? '' : 'failed'; render(); if (!S.caLoad) toast('Community Applications\' list is loaded again'); })
+      .catch(() => { S.caLoad = 'failed'; render(); });
   }
 
   function row(p) {
@@ -715,6 +737,7 @@
       case 'settings': openSettings(); return;
       case 'cancelrm': S.confirmRm = null; render(); return;
       case 'classic': window.location.href = '/Plugins?classic=1'; return;
+      case 'caload': caReload(); return;
       case 'errors': { const t = [...document.querySelectorAll('.tabs [role="tab"]')].find((x) => /error/i.test(x.textContent)); if (t) t.click(); return; }
     }
   });
@@ -744,6 +767,12 @@
       }
       // Like Unraid's own page: check every plugin for updates each time the page opens.
       checkAll(true);
+      // CA's list was emptied (CA was just updated): reload it by itself, once per browser session, so this
+      // never loops; after that the note's "Load it now" button does it.
+      if (!S.data.caAvailable && S.data.caInstalled) {
+        let tried = false; try { tried = sessionStorage.getItem('pdk-ca-reload') === '1'; sessionStorage.setItem('pdk-ca-reload', '1'); } catch (e) {}
+        if (!tried) caReload();
+      }
     })
     .catch((err) => { app.innerHTML = `<div class="fail">Plugin Deck could not load the plugin list (${esc(err.message)}). <button class="btn sm" data-act="classic">Open Classic page</button></div>`; });
 })();
